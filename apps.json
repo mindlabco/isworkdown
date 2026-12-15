@@ -1,0 +1,649 @@
+{
+ "groups": [
+  {
+   "id": "work",
+   "name": "Work apps"
+  },
+  {
+   "id": "power",
+   "name": "Power Platform"
+  },
+  {
+   "id": "copilot",
+   "name": "Copilot everywhere"
+  },
+  {
+   "id": "dev",
+   "name": "Developer tools"
+  }
+ ],
+ "apps": [
+  {
+   "id": "teams",
+   "group": "work",
+   "name": "Teams",
+   "what": "Chats, calls and meetings",
+   "warn": [
+    "Teams may be slow, or some features may not work.",
+    "If a call drops, rejoin, or dial in by phone. Teams in your browser may work better. Reinstalling won't help."
+   ],
+   "bad": [
+    "Teams isn't working for a lot of people.",
+    "Use email or a phone call for anything urgent. Let people know your meeting may move."
+   ],
+   "fix": [
+    "Quit Teams fully, then open it again.",
+    "Try Teams in your browser at teams.microsoft.com.",
+    "For sound or video problems, check the right headset and camera are picked in Teams settings."
+   ]
+  },
+  {
+   "id": "outlook",
+   "group": "work",
+   "name": "Outlook and email",
+   "what": "Sending and getting email, calendar",
+   "warn": [
+    "Email may arrive late, or Outlook may be slow.",
+    "Your email isn't lost. It will catch up on its own. Outlook on the web may work better."
+   ],
+   "bad": [
+    "Email isn't working for a lot of people.",
+    "Use Teams chat or a phone call for anything urgent. Don't send the same email again and again."
+   ],
+   "fix": [
+    "Close Outlook and open it again.",
+    "Try Outlook on the web at outlook.office.com.",
+    "Missing an email? Check your Junk folder."
+   ]
+  },
+  {
+   "id": "files",
+   "group": "work",
+   "name": "SharePoint and OneDrive",
+   "what": "Your files, team sites and syncing",
+   "warn": [
+    "Files may be slow to open, save or sync.",
+    "Wait before uploading again. If you're editing, save a copy on your computer too."
+   ],
+   "bad": [
+    "Files can't be opened for a lot of people.",
+    "Work from copies on your computer. Don't delete and re-sync anything."
+   ],
+   "fix": [
+    "Click the OneDrive cloud icon and look for a sync error.",
+    "Open the file from the web at office.com instead.",
+    "Pause syncing in OneDrive, then start it again."
+   ]
+  },
+  {
+   "id": "office",
+   "group": "work",
+   "name": "Word, Excel and PowerPoint",
+   "what": "Office apps, on your computer and the web",
+   "warn": [
+    "Office apps may be slow, or have trouble saving online.",
+    "Use the desktop app if you can, and save often."
+   ],
+   "bad": [
+    "Office on the web isn't working for a lot of people.",
+    "Use the desktop apps, and save your work on your computer for now."
+   ],
+   "fix": [
+    "Save your work, then close and reopen the app.",
+    "Try the web version at office.com.",
+    "If apps keep freezing, restart your computer."
+   ]
+  },
+  {
+   "id": "copilot",
+   "group": "work",
+   "name": "Microsoft 365 Copilot",
+   "what": "The Copilot app and Copilot Chat",
+   "warn": [
+    "Copilot may be slow or give errors.",
+    "Try again in a few minutes. Your other apps still work."
+   ],
+   "bad": [
+    "Copilot isn't working for a lot of people.",
+    "Carry on without it for now. Nothing is lost."
+   ],
+   "fix": [
+    "Start a new chat and ask again.",
+    "Try Copilot in your browser at m365.cloud.microsoft.",
+    "Some features need a Copilot licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "signin",
+   "group": "work",
+   "name": "Signing in",
+   "what": "Your work account (Microsoft Entra)",
+   "warn": [
+    "Some people may have trouble signing in.",
+    "Don't reset your password. It won't help. Wait a few minutes and try again."
+   ],
+   "bad": [
+    "Signing in is failing for a lot of people. This can break every app.",
+    "Stay signed in where you already are. Don't sign out or reset your password."
+   ],
+   "fix": [
+    "Check Caps Lock, and that you are using your work email.",
+    "Look at your phone for an Authenticator prompt.",
+    "Try signing in from a private browser window."
+   ]
+  },
+  {
+   "id": "powerbi",
+   "group": "power",
+   "name": "Power BI",
+   "what": "Reports and dashboards",
+   "warn": [
+    "Reports may load slowly, or data may not refresh.",
+    "The numbers you see may be out of date. Check again later."
+   ],
+   "bad": [
+    "Power BI isn't working for a lot of people.",
+    "Use an exported copy if you need numbers today."
+   ],
+   "fix": [
+    "Refresh the page.",
+    "Check the report's last refreshed time.",
+    "Can't see any data? You may need access. Ask the report owner."
+   ]
+  },
+  {
+   "id": "intune",
+   "group": "work",
+   "name": "Devices",
+   "what": "Laptop and phone setup (Intune)",
+   "warn": [
+    "Device setup or updates may be delayed.",
+    "Your device still works. Updates will catch up by themselves."
+   ],
+   "bad": [
+    "Device setup isn't working right now.",
+    "Hold off setting up new laptops or phones until this goes green."
+   ],
+   "fix": [
+    "Restart your device.",
+    "Open Company Portal and select Sync.",
+    "Keep the device on and connected to Wi-Fi for a while."
+   ]
+  },
+  {
+   "id": "azure",
+   "group": "work",
+   "name": "Azure",
+   "what": "Microsoft's cloud, which runs many company systems",
+   "warn": [
+    "Some cloud services have a problem. Systems your company runs there may be affected.",
+    "If an internal app is broken, tell IT that this Azure issue may be the reason."
+   ],
+   "bad": [
+    "Azure has a big outage. Many company systems may be affected.",
+    "If an internal app is broken, tell IT. It's most likely this outage."
+   ],
+   "fix": [
+    "Try again in a few minutes.",
+    "Check if the broken system is one your company runs in Azure.",
+    "Tell IT which system broke, and when."
+   ]
+  },
+  {
+   "id": "pp-apps",
+   "group": "power",
+   "name": "Power Apps",
+   "what": "Business apps built with Power Apps",
+   "warn": [
+    "Power Apps may be slow, or some apps may not open.",
+    "Try again in a few minutes. Don't change the app while this is orange."
+   ],
+   "bad": [
+    "Power Apps isn't working for a lot of people.",
+    "Use your backup process, like a form or spreadsheet, until it's green."
+   ],
+   "fix": [
+    "Close the app and open it again.",
+    "Try it in your web browser at make.powerapps.com or the app link.",
+    "Ask the app owner if anything changed."
+   ]
+  },
+  {
+   "id": "pp-automate",
+   "group": "power",
+   "name": "Power Automate",
+   "what": "Automated flows and approvals",
+   "warn": [
+    "Some flows may be slow or fail.",
+    "Most flows try again by themselves. Check for failed runs once this goes green."
+   ],
+   "bad": [
+    "Power Automate isn't running flows for a lot of people.",
+    "Do urgent steps by hand. Re-run failed flows once this goes green."
+   ],
+   "fix": [
+    "Open the flow's run history and look for a failed run.",
+    "Check its connections are still signed in.",
+    "Ask the flow owner if anything changed."
+   ]
+  },
+  {
+   "id": "pp-dataverse",
+   "group": "power",
+   "name": "Dataverse",
+   "what": "The database behind Power Apps and Dynamics 365",
+   "warn": [
+    "Saving or loading data may be slow.",
+    "Your data is safe. Avoid big imports or bulk changes until this is green."
+   ],
+   "bad": [
+    "Dataverse isn't working for a lot of people.",
+    "Apps that use it won't load. Wait before retrying."
+   ],
+   "fix": [
+    "Refresh the app.",
+    "Check you still have access to the environment.",
+    "Ask your Power Platform admin."
+   ]
+  },
+  {
+   "id": "pp-pages",
+   "group": "power",
+   "name": "Power Pages",
+   "what": "Websites built with Power Pages",
+   "warn": [
+    "Some Power Pages sites may be slow.",
+    "Your site is probably still up. Changes may take longer to appear."
+   ],
+   "bad": [
+    "Power Pages sites may be down.",
+    "Nothing to fix on your side. It will come back by itself."
+   ],
+   "fix": [
+    "Refresh the page.",
+    "Try a private browser window.",
+    "Ask the site owner."
+   ]
+  },
+  {
+   "id": "pp-admin",
+   "group": "power",
+   "name": "Power Platform admin",
+   "what": "Admin center, environments and capacity",
+   "warn": [
+    "The Power Platform admin center may be slow.",
+    "Hold off on environment changes until this is green."
+   ],
+   "bad": [
+    "The Power Platform admin center isn't working for a lot of people.",
+    "Hold off on admin changes until this is green."
+   ],
+   "fix": [
+    "Refresh the admin center.",
+    "Check you still have an admin role.",
+    "Try again in a few minutes."
+   ]
+  },
+  {
+   "id": "cp-teams",
+   "group": "copilot",
+   "name": "Copilot in Teams",
+   "what": "Meeting recaps, chat summaries and catch-up",
+   "warn": [
+    "Copilot in Teams may be slow or miss some features.",
+    "Your meetings and chats still work. Ask Copilot again later, or check the recording yourself."
+   ],
+   "bad": [
+    "Copilot in Teams isn't working for a lot of people.",
+    "Take your own notes in meetings for now. Recaps may not be created."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-outlook",
+   "group": "copilot",
+   "name": "Copilot in Outlook",
+   "what": "Email drafts, summaries and coaching",
+   "warn": [
+    "Copilot in Outlook may be slow or give errors.",
+    "Email itself still works. Write this one yourself, or try again later."
+   ],
+   "bad": [
+    "Copilot in Outlook isn't working for a lot of people.",
+    "Email still works. Carry on without Copilot for now."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-office",
+   "group": "copilot",
+   "name": "Copilot in Word, Excel and PowerPoint",
+   "what": "Drafting, formulas and slides",
+   "warn": [
+    "Copilot in Office apps may be slow or give errors.",
+    "Your documents are safe. Try again later, or keep working without it."
+   ],
+   "bad": [
+    "Copilot in Office apps isn't working for a lot of people.",
+    "Your files are fine. Carry on without Copilot for now."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-files",
+   "group": "copilot",
+   "name": "Copilot in SharePoint and OneDrive",
+   "what": "Searching and summarising your files",
+   "warn": [
+    "Copilot may not find or summarise files properly.",
+    "Open the file yourself for now. Your files are safe."
+   ],
+   "bad": [
+    "Copilot in SharePoint and OneDrive isn't working for a lot of people.",
+    "Use normal search and open files yourself for now."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-studio",
+   "group": "copilot",
+   "name": "Copilot Studio",
+   "what": "Building and running custom agents",
+   "warn": [
+    "Copilot Studio or the agents built with it may be slow or fail.",
+    "Don't publish changes right now. Test your agent again once this goes green."
+   ],
+   "bad": [
+    "Copilot Studio isn't working for a lot of people.",
+    "Agents may not answer. Tell your users, and wait before changing anything."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-power",
+   "group": "copilot",
+   "name": "Copilot in Power Platform",
+   "what": "Copilot in Power Apps, Power Automate and Power BI",
+   "warn": [
+    "Copilot features in Power Platform may be slow or fail.",
+    "Your apps and flows still run. Build by hand for now."
+   ],
+   "bad": [
+    "Copilot in Power Platform isn't working for a lot of people.",
+    "Your apps and flows still run. Build by hand for now."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-security",
+   "group": "copilot",
+   "name": "Security Copilot",
+   "what": "Copilot for security teams",
+   "warn": [
+    "Security Copilot may be slow or give errors.",
+    "Use your normal security tools and steps for now."
+   ],
+   "bad": [
+    "Security Copilot isn't working for a lot of people.",
+    "Use your normal security tools and steps for now."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-dynamics",
+   "group": "copilot",
+   "name": "Copilot in Dynamics 365",
+   "what": "Copilot in sales, service and business apps",
+   "warn": [
+    "Copilot in Dynamics 365 may be slow or give errors.",
+    "Your records are fine. Work without Copilot for now."
+   ],
+   "bad": [
+    "Copilot in Dynamics 365 isn't working for a lot of people.",
+    "Your records are fine. Work without Copilot for now."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "cp-github",
+   "group": "copilot",
+   "name": "GitHub Copilot",
+   "what": "Code suggestions and Copilot Chat in your editor",
+   "warn": [
+    "GitHub Copilot may be slow or give errors.",
+    "Keep coding without suggestions. Try again later."
+   ],
+   "bad": [
+    "GitHub Copilot isn't working for a lot of people.",
+    "Keep coding without suggestions for now."
+   ],
+   "fix": [
+    "Start a new Copilot chat and ask again.",
+    "Check you are signed in with your work account.",
+    "Some Copilot features need a paid licence. Ask IT if you have one."
+   ]
+  },
+  {
+   "id": "dev-git",
+   "group": "dev",
+   "name": "GitHub repos and pull requests",
+   "what": "Pushing, pulling, pull requests, issues and the API",
+   "warn": [
+    "GitHub may be slow, or some pushes and pull requests may fail.",
+    "Keep working locally and commit as usual. Push again later."
+   ],
+   "bad": [
+    "GitHub isn't working for a lot of people.",
+    "Keep working locally. Your commits are safe on your computer."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-actions",
+   "group": "dev",
+   "name": "GitHub Actions",
+   "what": "Builds, tests and deployments",
+   "warn": [
+    "Some workflow runs may be slow or not start.",
+    "Don't keep re-running jobs. Re-run failed ones once this goes green."
+   ],
+   "bad": [
+    "GitHub Actions isn't running for a lot of people.",
+    "Hold deployments. Re-run failed jobs once this goes green."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-codespaces",
+   "group": "dev",
+   "name": "GitHub Codespaces",
+   "what": "Cloud development environments",
+   "warn": [
+    "Codespaces may be slow to start or connect.",
+    "Commit and push often. Work locally if you can."
+   ],
+   "bad": [
+    "Codespaces isn't working for a lot of people.",
+    "Work locally for now."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-pages",
+   "group": "dev",
+   "name": "GitHub Pages",
+   "what": "Websites hosted on GitHub",
+   "warn": [
+    "Some Pages sites may be slow, or new deploys may be delayed.",
+    "Your site is probably still up. New changes may take longer to appear."
+   ],
+   "bad": [
+    "GitHub Pages sites may be down.",
+    "Nothing to fix on your side. It will come back by itself."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-packages",
+   "group": "dev",
+   "name": "GitHub Packages",
+   "what": "Package and container registry",
+   "warn": [
+    "Installing or publishing packages may be slow or fail.",
+    "Use cached packages if you can. Retry publishes later."
+   ],
+   "bad": [
+    "GitHub Packages isn't working for a lot of people.",
+    "Builds that download packages may fail. Wait before re-running."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-npm",
+   "group": "dev",
+   "name": "npm",
+   "what": "JavaScript package registry",
+   "warn": [
+    "npm install or publish may be slow or fail.",
+    "Use your lock file and cache. Retry later."
+   ],
+   "bad": [
+    "npm isn't working for a lot of people.",
+    "Builds that install packages may fail. Wait before re-running."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-ado-boards",
+   "group": "dev",
+   "name": "Azure Boards",
+   "what": "Work items, backlogs and sprints",
+   "warn": [
+    "Azure Boards may be slow in some regions.",
+    "Your work items are safe. Try again later."
+   ],
+   "bad": [
+    "Azure Boards isn't working in some regions.",
+    "Your work items are safe. Wait for it to come back."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-ado-repos",
+   "group": "dev",
+   "name": "Azure Repos",
+   "what": "Git repos and pull requests in Azure DevOps",
+   "warn": [
+    "Azure Repos may be slow in some regions.",
+    "Keep working locally. Push again later."
+   ],
+   "bad": [
+    "Azure Repos isn't working in some regions.",
+    "Keep working locally. Your commits are safe on your computer."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-ado-pipelines",
+   "group": "dev",
+   "name": "Azure Pipelines",
+   "what": "Builds and releases in Azure DevOps",
+   "warn": [
+    "Pipeline runs may be slow or queued in some regions.",
+    "Don't keep re-running. Re-run failed ones once this goes green."
+   ],
+   "bad": [
+    "Azure Pipelines isn't running in some regions.",
+    "Hold releases. Re-run failed pipelines once this goes green."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  },
+  {
+   "id": "dev-ado-artifacts",
+   "group": "dev",
+   "name": "Azure Artifacts",
+   "what": "Package feeds in Azure DevOps",
+   "warn": [
+    "Package feeds may be slow in some regions.",
+    "Use cached packages if you can. Retry later."
+   ],
+   "bad": [
+    "Azure Artifacts isn't working in some regions.",
+    "Builds that restore packages may fail. Wait before re-running."
+   ],
+   "fix": [
+    "Check your internet and VPN.",
+    "Sign out of the tool and sign in again.",
+    "Try again in a few minutes. Your local work is safe."
+   ]
+  }
+ ]
+}

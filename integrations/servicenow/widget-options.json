@@ -1,0 +1,5 @@
+[
+  {"name":"apps","label":"Apps to show (comma-separated ids from https://isworkdown.com/apps.json)","type":"string","default_value":"teams,outlook,files,office,copilot,signin"},
+  {"name":"title","label":"Heading","type":"string","default_value":"Microsoft 365 status"},
+  {"name":"show_detail","label":"Show 'what to do' on problems (true or false)","type":"string","default_value":"true"}
+]

@@ -1,0 +1,19 @@
+<!-- Is Work Down? status widget for ServiceNow Service Portal: HTML Template -->
+<div class="iwd" ng-class="c.data.level">
+  <div class="iwd-hd">
+    <span class="iwd-dot iwd-big" aria-hidden="true">{{c.data.symbol}}</span>
+    <div>
+      <strong>{{c.data.headline}}</strong>
+      <div class="iwd-sub">{{c.data.sub}}</div>
+    </div>
+  </div>
+  <div ng-if="c.data.error" class="iwd-sub">Status is unavailable right now. <a href="https://isworkdown.com/status/" target="_blank" rel="noopener">Open isworkdown.com</a></div>
+  <ul class="iwd-list" ng-if="!c.data.error">
+    <li ng-repeat="r in c.data.rows" class="iwd-row" ng-class="r.status">
+      <span class="iwd-dot" aria-hidden="true"></span>
+      <span class="iwd-name">{{r.name}}<span class="iwd-todo" ng-if="r.todo && c.options.show_detail != 'false'">{{r.todo}}</span></span>
+      <span class="iwd-word">{{r.word}}</span>
+    </li>
+  </ul>
+  <div class="iwd-ft"><span>Checked {{c.data.checked_ago}}</span><a href="https://isworkdown.com/status/" target="_blank" rel="noopener">Details at isworkdown.com</a></div>
+</div>

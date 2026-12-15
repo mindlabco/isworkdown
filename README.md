@@ -8,6 +8,10 @@ Everything runs in the cloud for free: GitHub Actions checks Microsoft every 10 
 - `index.html`: the intro page (why it exists, how it works) and the visitor's own dashboard
 - `apps.js`: every app we watch, its group and plain-English wording, plus the shared app picker
 - `check/`, `alerts/`, `words/`, `embed/`, `badge/`, `privacy/`: the guided check, alerts how-to, glossary, embed code, embeddable badge and privacy page
+- `widget/`: the embeddable status widget for iframes (SharePoint Embed web part, Teams tabs, ServiceNow)
+- `embed.js`: one-line drop-in script for any site that allows scripts
+- `apps.json`: the app list for embeds and integrations (built from `apps.js`)
+- `integrations/servicenow/`: Service Portal widget and optional announcement job · `integrations/sharepoint/`: SharePoint steps
 - `data/`: 30-day history and change log, saved by the job (these daily commits also keep the schedule alive)
 - `status/index.html`: the live status board
 - `fonts/`: Inter, served from the site (same as priceitkit.com)

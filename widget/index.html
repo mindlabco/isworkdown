@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status widget · Is Work Down?</title>
+<meta name="claude:search" content="An embeddable Microsoft 365, Copilot, Power Platform and developer tools status widget from Is Work Down?, made for iframes on SharePoint intranet pages, IT help desk sites, Teams tabs and ServiceNow portals. Shows a coloured status line per chosen app, an overall summary and a link to details. Options in the address pick the apps, light or dark, and list, grid or badge layout.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('../fonts/inter-var.woff2') format('woff2')}
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#1b1e26);--row:light-dark(#f6f6f8,#14161c);--ink:light-dark(#17191f,#eceef2);--soft:light-dark(#5d6372,#a8afbe);--line:light-dark(#e7e8ed,#2a2e3a);--ok:#3cc47d;--warn:#ff8a3d;--bad:#e5484d}
+:root.light{color-scheme:light}:root.auto{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{font:400 15px/1.4 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+.w{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px Inter,sans-serif;font-style:normal}
+.hd b{font-size:16px;font-weight:700;display:block}.hd span{font-size:13px;color:var(--soft)}
+.list{display:grid;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.r{display:flex;align-items:center;gap:10px;background:var(--row);border-radius:10px;padding:8px 10px;text-decoration:none;color:inherit}
+.r:hover{outline:2px solid var(--line)}
+.d{flex:none;width:12px;height:12px;border-radius:50%}
+.r .n{font-weight:600}.r .s{margin-left:auto;font-size:13px;color:var(--soft);text-align:right}
+.r.warn .s,.r.bad .s{color:var(--ink);font-weight:600}
+.r .x{display:block;font-size:12.5px;color:var(--soft);font-weight:400;margin-top:2px}
+.ok .d,.ok.hd i{background:var(--ok);color:#0b2a18}.warn .d,.warn.hd i{background:var(--warn);color:#1b1208}.bad .d,.bad.hd i{background:var(--bad);color:#fff}
+.ft{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--soft)}
+.ft a{color:inherit}
+.badge .list,.badge .grid,.badge .ft{display:none}
+a:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="w" id="w" aria-live="polite">
+  <div class="hd" id="hd"><i aria-hidden="true">…</i><div><b id="sum">Checking status…</b><span id="sub">Is Work Down?</span></div></div>
+  <div class="list" id="rows"></div>
+  <div class="ft"><span id="upd"></span><a href="https://isworkdown.com/status/" target="_blank" rel="noopener">Details at isworkdown.com</a></div>
+</div>
+<script src="../apps.js"></script>
+<script>
+{
+// Options come from the address: ?apps=teams,outlook&theme=light&layout=list&title=Microsoft%20365
+// (a #hash with the same options also works). layout: list, grid or badge. theme: dark, light or auto.
+const q=new URLSearchParams(location.search||location.hash.slice(1));
+const APPS=window.IWD.APPS,esc=window.IWD.esc,RANK={ok:0,warn:1,bad:2},WORD={ok:'Working',warn:'Having problems',bad:'Down'},SYM={ok:'✓',warn:'!',bad:'✕'};
+const theme=(q.get('theme')||'dark').toLowerCase(); if(theme==='light'||theme==='auto')document.documentElement.classList.add(theme);
+const layout=(q.get('layout')||'list').toLowerCase();
+const title=q.get('title')||'Microsoft 365 status';
+const detail=q.get('detail')!=='0';
+let ids=(q.get('apps')||'').split(',').map(s=>s.trim()).filter(Boolean);
+const grp=q.get('group'); if(!ids.length)ids=APPS.filter(a=>a.group===(grp||'work')).map(a=>a.id);
+const list=ids.map(id=>APPS.find(a=>a.id===id)).filter(Boolean);
+document.getElementById('w').classList.add(layout==='badge'?'badge':'x');
+if(layout==='grid')document.getElementById('rows').className='grid';
+function ago(t){const m=Math.round((Date.now()-new Date(t))/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h ago'}
+async function load(){
+ try{
+  const d=await (await fetch('../status.json?t='+Date.now(),{cache:'no-store'})).json(),s=d.services||{};
+  const st=a=>(s[a.id]&&s[a.id].status in RANK)?s[a.id].status:'ok';
+  const sorted=[...list].sort((x,y)=>RANK[st(y)]-RANK[st(x)]||list.indexOf(x)-list.indexOf(y));
+  const bad=list.filter(a=>st(a)==='bad'),warn=list.filter(a=>st(a)==='warn'),lvl=bad.length?'bad':warn.length?'warn':'ok';
+  const hd=document.getElementById('hd');hd.className='hd '+lvl;hd.querySelector('i').textContent=SYM[lvl];
+  const n=bad.length+warn.length;
+  document.getElementById('sum').textContent=lvl==='ok'?title+': nothing is down':n+(n==1?' app has':' apps have')+' problems';
+  document.getElementById('sub').textContent=lvl==='ok'?'All '+list.length+' apps are working':[...bad,...warn].map(a=>a.name).slice(0,3).join(', ')+(n>3?'…':'');
+  document.getElementById('rows').innerHTML=sorted.map(a=>{const k=st(a);
+   return '<a class="r '+k+'" href="https://isworkdown.com/status/" target="_blank" rel="noopener"><span class="d" aria-hidden="true"></span><span class="n">'+esc(a.name)+(k!=='ok'&&detail&&layout!=='grid'?'<span class="x">'+esc(a[k][1])+'</span>':'')+'</span><span class="s">'+WORD[k]+'</span></a>'}).join('');
+  document.getElementById('upd').textContent='Checked '+ago(d.checked);
+ }catch(e){document.getElementById('sum').textContent='Status is unavailable right now';document.getElementById('sub').textContent='Open isworkdown.com for the latest'}
+}
+load();setInterval(load,5*60000);
+}
+</script>
+</body>
+</html>

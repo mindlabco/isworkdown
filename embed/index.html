@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Embed · Is Work Down?</title>
-<meta name="claude:search" content="Free embeddable Microsoft 365 status badge from Is Work Down? for intranets, SharePoint pages and Teams tabs. Shows one traffic light and one line, like “Nothing is down”, linking to the full status board. Copy-paste iframe code in dark or light, with SharePoint and Teams steps.">
-<meta name="description" content="Put a live Microsoft 365 status badge on your intranet, SharePoint page or Teams tab. Free.">
+<meta name="claude:search" content="Embed builder for Is Work Down?: pick Microsoft 365, Copilot, Power Platform or developer apps, choose list, grid or badge and light or dark, see a live preview, then copy ready-made code for a SharePoint Online page (Embed web part), a ServiceNow Service Portal, a Teams tab or any website. Includes setup steps for IT and help desk teams.">
+<meta name="description" content="Put live Microsoft 365, Copilot and Power Platform status on your SharePoint intranet, ServiceNow portal or Teams. Free.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111318'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%233DDC84'/%3E%3C/svg%3E">
@@ -58,22 +58,55 @@ footer p{margin:0 0 8px;max-width:80ch}footer a{color:inherit}.tm{font-size:12px
   <button id="themeBtn" aria-pressed="true">Light mode</button>
   <a class="btn primary" href="../status/">Check status</a>
 </div></header>
-<main class="wrap">
-<style>.prev{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 16px}.prev iframe{background:transparent}.opt{display:grid;gap:14px}.opt h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:8px}.row{display:grid;gap:10px}</style>
-<section class="top"><span class="eyebrow"><i aria-hidden="true"></i>For IT teams</span><h1>Put it on your <span class="grad">intranet</span></h1><p class="lede">A small live badge for your SharePoint home page or a Teams tab. People see the answer before they log a ticket.</p></section>
-<div class="opt">
-<div class="panel"><h2>Live preview</h2><div class="prev"><iframe src="https://isworkdown.com/badge/" title="Microsoft 365 status" width="360" height="96" style="border:0;border-radius:16px" loading="lazy"></iframe><iframe src="https://isworkdown.com/badge/#light" title="Microsoft 365 status" width="360" height="96" style="border:0;border-radius:16px" loading="lazy"></iframe></div>
-<div class="row"><b>Dark badge</b><pre id="c1">&lt;iframe src=&quot;https://isworkdown.com/badge/&quot; title=&quot;Microsoft 365 status&quot; width=&quot;360&quot; height=&quot;96&quot; style=&quot;border:0;border-radius:16px&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;</pre><button class="primary" data-copy="c1" style="justify-self:start">Copy</button>
-<b>Light badge</b><pre id="c2">&lt;iframe src=&quot;https://isworkdown.com/badge/#light&quot; title=&quot;Microsoft 365 status&quot; width=&quot;360&quot; height=&quot;96&quot; style=&quot;border:0;border-radius:16px&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;</pre><button class="primary" data-copy="c2" style="justify-self:start">Copy</button></div></div>
-<div class="panel"><h2>On a SharePoint page</h2><ol class="steps">
-<li>A site owner opens <b>Site settings</b>, then <b>HTML Field Security</b>, and adds <b>isworkdown.com</b> to the allowed domains. This is a one-time step.</li>
-<li>Edit the page, add the <b>Embed</b> web part, and paste the code.</li>
-<li>Republish the page.</li></ol></div>
-<div class="panel"><h2>As a Teams tab</h2><ol class="steps">
-<li>In a channel, click <b>+</b> to add a tab and choose <b>Website</b>.</li>
-<li>Name it "Is Microsoft down?" and paste <b>https://isworkdown.com/status/</b>.</li></ol></div>
+<main class="wrap" style="max-width:1120px">
+<style>
+.bgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:18px;align-items:start}
+@media(max-width:900px){.bgrid{grid-template-columns:1fr}}
+.panel h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:10px}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--orsoft);color:var(--or);font-weight:800;margin-right:8px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.opt{min-height:42px;border-radius:99px;padding:0 14px;font-size:15px}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.t{display:block;font-weight:600;margin:6px 0}
+input.tx{width:100%;min-height:46px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.prevbox{position:sticky;top:90px}
+.prevbox iframe{width:100%;border:0;border-radius:16px;background:transparent;display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{min-height:40px;border-radius:99px;padding:0 14px;font-size:15px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.howto{color:var(--soft);font-size:15px;margin:10px 0 0}
+.howto ol{padding-left:20px;display:grid;gap:6px;margin:8px 0 0}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+</style>
+<section class="top"><span class="eyebrow"><i aria-hidden="true"></i>For IT and help desk teams</span><h1>Put live status on your <span class="grad">intranet</span></h1><p class="lede">Show Microsoft 365, Copilot and Power Platform status on your SharePoint help desk site, ServiceNow portal or Teams. People see the answer before they log a ticket.</p></section>
+<div class="bgrid">
+<div style="display:grid;gap:14px">
+ <div class="panel"><h2><span class="n">1</span>Pick the apps</h2>
+  <p class="muted" style="font-size:15px">Start with a ready-made set, then tap apps to add or remove them. The order you tap is the order they show.</p>
+  <div class="opts" id="presets">
+   <button class="opt" data-title="Microsoft 365 status" data-set="teams,outlook,files,office,copilot,signin">Help desk basics</button>
+   <button class="opt" data-title="Microsoft 365 and Azure status" data-set="teams,outlook,files,office,signin,intune,azure">IT operations</button>
+   <button class="opt" data-title="Copilot status" data-set="copilot,cp-teams,cp-outlook,cp-office,cp-files,cp-studio">Copilot rollout</button>
+   <button class="opt" data-title="Power Platform status" data-set="pp-apps,pp-automate,pp-dataverse,pp-pages,powerbi,cp-studio">Power Platform team</button>
+   <button class="opt" data-title="Developer tools status" data-set="dev-git,dev-actions,dev-ado-repos,dev-ado-pipelines,cp-github,azure">Developers</button>
+  </div>
+  <div id="pick"></div>
+ </div>
+ <div class="panel"><h2><span class="n">2</span>Choose the look</h2>
+  <label class="t">Layout</label><div class="opts" data-k="layout"><button class="opt" data-v="list">List</button><button class="opt" data-v="grid">Grid</button><button class="opt" data-v="badge">One-line badge</button></div>
+  <label class="t">Colours</label><div class="opts" data-k="theme"><button class="opt" data-v="light">Light</button><button class="opt" data-v="dark">Dark</button><button class="opt" data-v="auto">Match the viewer</button></div>
+  <label class="t" for="title">Heading</label><input class="tx" id="title" value="Microsoft 365 status">
+ </div>
+ <div class="panel"><h2><span class="n">3</span>Copy the code</h2>
+  <div class="tabs" id="tabs"><button class="tab" data-t="sp">SharePoint page</button><button class="tab" data-t="sn">ServiceNow</button><button class="tab" data-t="teams">Teams tab</button><button class="tab" data-t="web">Any website</button></div>
+  <pre id="code"></pre><button class="primary" data-copy="code">Copy</button>
+  <div class="howto" id="how"></div>
+ </div>
+</div>
+<div class="prevbox"><div class="panel"><h2>Live preview</h2><iframe id="prev" title="Preview of the status widget" height="380"></iframe></div></div>
 </div>
 </main>
+<script src="../apps.js"></script>
 
 <footer><div class="wrap">
   <p><b class="grad">Is Work Down?</b> checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
@@ -91,6 +124,44 @@ syncTheme();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=document.getElementById(b.dataset.copy);const v=t.value!==undefined?t.value:t.textContent;
  try{await navigator.clipboard.writeText(v);b.textContent='Copied'}catch(err){const r=document.createRange();r.selectNodeContents(t);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Press Ctrl+C (Cmd+C) to copy'}
  setTimeout(()=>b.textContent='Copy',2500)});
+}
+</script>
+<script>
+{
+const IWD=window.IWD,APPS=IWD.APPS,esc=IWD.esc,$=id=>document.getElementById(id);
+const S={apps:['teams','outlook','files','office','copilot','signin'],layout:'list',theme:'light',tab:'sp'};
+{const st=document.createElement('style');st.textContent=IWD.PICKER_CSS;document.head.appendChild(st)}
+const SITE='https://isworkdown.com/';
+function qs(){return 'apps='+S.apps.join(',')+'&theme='+S.theme+'&layout='+S.layout+'&title='+encodeURIComponent($('title').value||'Microsoft 365 status')}
+function height(){return S.layout==='badge'?92:S.layout==='grid'?130+Math.ceil(S.apps.length/3)*46:118+S.apps.length*46}
+function pick(){$('pick').innerHTML=IWD.GROUPS.map(g=>'<div class="pk-g"><h3>'+esc(g.name)+'</h3><div class="pk-chips">'+APPS.filter(a=>a.group===g.id).map(a=>{const n=S.apps.indexOf(a.id)+1;return '<button type="button" class="pk-chip" data-id="'+a.id+'" aria-pressed="'+(n>0)+'">'+(n?'<b>'+n+'</b>':'')+esc(a.name)+'</button>'}).join('')+'</div></div>').join('')}
+const HOW={
+ sp:'<b>On a SharePoint Online page</b><ol><li>One time: a site owner opens <b>Settings (gear) &gt; Site information &gt; View all site settings &gt; HTML Field Security</b> and adds <b>isworkdown.com</b>.</li><li>Edit the page, add the <b>Embed</b> web part, paste the code, then republish.</li></ol>',
+ sn:'<b>In ServiceNow</b><ol><li><b>Quickest:</b> add an HTML widget to your Service Portal page and paste this iframe.</li><li><b>Best for locked-down networks:</b> install our Service Portal widget. Your ServiceNow server fetches the status, so staff browsers never need to reach isworkdown.com. It can also post portal announcements automatically.</li></ol><div class="dl"><a class="btn" href="https://github.com/mindlabco/isworkdown/tree/main/integrations/servicenow">ServiceNow widget files and steps</a></div>',
+ teams:'<b>As a Teams tab</b><ol><li>In a channel, select <b>+</b> (Add a tab) and choose <b>Website</b>.</li><li>Name it "Is Microsoft down?" and paste this address.</li></ol>',
+ web:'<b>On any website that allows scripts</b> (for example a ServiceNow UI page, Confluence, WordPress or a classic SharePoint Script Editor). It sits in its own box, so it never clashes with your page, and refreshes every 5 minutes.'
+};
+function code(){
+ const t=$('title').value||'Microsoft 365 status';
+ if(S.tab==='teams')return SITE+'widget/?'+qs();
+ if(S.tab==='web')return '<div class="isworkdown" data-apps="'+S.apps.join(',')+'" data-theme="'+S.theme+'" data-layout="'+S.layout+'" data-title="'+esc(t)+'"></div>\n<script src="'+SITE+'embed.js" async></'+'script>';
+ return '<iframe src="'+SITE+'widget/?'+qs()+'" title="'+esc(t)+'" width="100%" height="'+height()+'" style="border:0" loading="lazy"></iframe>';
+}
+function draw(){
+ document.querySelectorAll('.opts[data-k] .opt').forEach(b=>b.setAttribute('aria-pressed',S[b.parentNode.dataset.k]===b.dataset.v));
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',S.tab===b.dataset.t));
+ $('code').textContent=code();$('how').innerHTML=HOW[S.tab];
+ $('prev').height=height();$('prev').src='../widget/?'+qs();
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.pk-chip'),p=e.target.closest('[data-set]'),o=e.target.closest('.opts[data-k] .opt'),t=e.target.closest('.tab');
+ if(c){const id=c.dataset.id;S.apps=S.apps.includes(id)?S.apps.filter(x=>x!==id):[...S.apps,id];if(!S.apps.length)S.apps=[id];pick();draw()}
+ else if(p){S.apps=p.dataset.set.split(',');if(p.dataset.title)$('title').value=p.dataset.title;pick();draw()}
+ else if(o){S[o.parentNode.dataset.k]=o.dataset.v;draw()}
+ else if(t){S.tab=t.dataset.t;draw()}
+});
+let tm;$('title').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draw,400)});
+pick();draw();
 }
 </script>
 </body>
