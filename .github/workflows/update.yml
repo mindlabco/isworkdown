@@ -37,7 +37,7 @@ jobs:
         env:
           TENANT_ID: 5cbcd659-7093-4c28-8d18-a31215e4513f   # Mindlab Systems tenant (not secret)
           CLIENT_ID: 2bd777ac-7afd-4441-94c8-f5c3ded77841   # "Is Work Down" app registration (not secret)
-        run: AZ_DEBUG=1 node scripts/fetch-status.mjs site
+        run: node scripts/fetch-status.mjs site
       - name: Save history (also keeps the schedule alive)
         run: |
           git config user.name "isworkdown-bot"

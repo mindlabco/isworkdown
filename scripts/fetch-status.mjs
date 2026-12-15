@@ -83,40 +83,47 @@ async function azure() {
 
 // Azure: incidents Microsoft has written up on its public history page (open or fixed). Read as text, so a page redesign doesn't break it.
 const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
-const utc = (hm, d) => { const x = new Date(`${d} ${hm} UTC`); return isNaN(x) ? null : x; };
+let azHistCache = null;
+function parseAzureText(text) {
+  const lines = text.split('\n');
+  const out = new Map();
+  lines.forEach((line, n) => {
+    const m = line.match(/Tracking ID[:\s]*([A-Z0-9]{3,5}-[A-Z0-9]{2,5})/);
+    if (!m || out.has(m[1])) return;
+    const id = m[1];
+    let title = line.replace(/\(?\s*Tracking ID[:\s]*[A-Z0-9-]+\s*\)?/, '').trim();
+    if (!title) title = (lines[n - 1] || '').trim();
+    const dateLine = lines.slice(Math.max(0, n - 3), n).reverse().find(l => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(l.trim()));
+    const year = dateLine ? dateLine.trim().slice(-4) : String(new Date().getUTCFullYear());
+    const mitigated = /^(Mitigated|Resolved)\b/i.test(title) || /Post Incident Review/i.test(title);
+    title = title.replace(/^(Mitigated|Resolved|Active|Investigating)\s*[-–—:]\s*/i, '')
+      .replace(/^(Preliminary |Final )?Post Incident Review \(PIR\)\s*[–—-]\s*/i, '').replace(/\s*[–—-]\s*$/, '').replace(/^Azure\s+/i, '').trim();
+    const body = lines.slice(n + 1, n + 12).join(' ');
+    const D = `(\\d{1,2} (?:${MONTHS})(?: \\d{4})?)`;
+    const bw = body.match(new RegExp(`Between (?:approximately )?(\\d{1,2}:\\d{2})(?: UTC)?(?: on ${D})?(?: and (?:approximately )?(\\d{1,2}:\\d{2})(?: UTC)?(?: on ${D})?)?`));
+    const at = (hm, d) => { if (!hm || !d) return null; const dd = /\d{4}$/.test(d) ? d : `${d} ${year}`; const x = new Date(`${dd} ${hm} UTC`); return isNaN(x) ? null : x; };
+    let since = null, fixed = null;
+    if (bw) { since = at(bw[1], bw[2] || bw[4]); fixed = at(bw[3], bw[4] || bw[2]); }
+    if (!since && dateLine) { const [mo, da, yr] = dateLine.trim().split('/'); since = new Date(Date.UTC(+yr, mo - 1, +da, 12)); }
+    if (!since || !title) return;
+    const big = /outage|multiple regions|unable to access|widespread/i.test(title + ' ' + body.slice(0, 600));
+    out.set(id, { id: 'azure-' + id, apps: ['azure'], title: 'Azure: ' + title, state: mitigated || fixed ? 'fixed' : 'open',
+      since: since.toISOString(), fixed: fixed ? fixed.toISOString() : null, level: big ? 'bad' : 'warn' });
+  });
+  return [...out.values()];
+}
 async function azureHistory() {
+  if (azHistCache) return azHistCache;
   try {
     const r = await fetch('https://azure.status.microsoft/en-us/status/history/');
     if (!r.ok) throw new Error(r.status);
     const html = await r.text();
     const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<\/(h[1-6]|p|div|li|tr|section|article)>|<br\s*\/?>/gi, '\n')
+      .replace(/<\/(h[1-6]|p|div|li|tr|section|article|span|option)>|<br\s*\/?>/gi, '\n')
       .split('\n').map(clean).filter(Boolean).join('\n');
-    const re = /Tracking ID[:\s]*([A-Z0-9]{3,5}-[A-Z0-9]{2,5})/g;
-    const hits = [...text.matchAll(re)];
-    if (process.env.AZ_DEBUG) hits.forEach(h => console.log('AZDBG hit', JSON.stringify(text.slice(Math.max(0, h.index - 400), h.index + 900))));
-    const seen = new Map();
-    hits.forEach((m, i) => {
-      const id = m[1];
-      if (seen.has(id)) return;
-      const lineStart = text.lastIndexOf('\n', m.index) + 1;
-      const nxt = hits.slice(i + 1).find(h => h[1] !== id);
-      const section = text.slice(lineStart, nxt ? text.lastIndexOf('\n', nxt.index) : lineStart + 4000);
-      let title = text.slice(lineStart, text.indexOf('\n', m.index) > -1 ? text.indexOf('\n', m.index) : undefined)
-        .replace(/\(?\s*Tracking ID[:\s]*[A-Z0-9-]+\s*\)?/, '')
-        .replace(/^(Preliminary |Final )?Post Incident Review \(PIR\)\s*[–—-]\s*/i, '').replace(/\s*[–—-]\s*$/, '').replace(/^Azure\s+/i, '').trim();
-      const D = `(\\d{1,2} (?:${MONTHS}) \\d{4})`;
-      const between = section.match(new RegExp(`Between (\\d{1,2}:\\d{2}) UTC(?: on ${D})?(?: and (\\d{1,2}:\\d{2}) UTC(?: on ${D})?)?`));
-      let since = null, fixed = null;
-      if (between && (between[2] || between[4])) { since = utc(between[1], between[2] || between[4]); if (between[3]) fixed = utc(between[3], between[4] || between[2]); }
-      if (!since) { const d = section.match(new RegExp(`(\\d{1,2} (?:${MONTHS}) \\d{4})|((?:${MONTHS}) \\d{1,2},? \\d{4})`)); if (d) since = new Date((d[1] || d[2]) + ' 12:00 UTC'); }
-      if (!since || isNaN(since) || !title) return;
-      const big = /outage|multiple regions|unable to access|widespread/i.test(title + ' ' + section.slice(0, 600));
-      seen.set(id, { id: 'azure-' + id, apps: ['azure'], title: 'Azure: ' + title, state: 'fixed', since: since.toISOString(),
-        fixed: fixed && !isNaN(fixed) ? fixed.toISOString() : null, level: big ? 'bad' : 'warn' });
-    });
-    return [...seen.values()];
-  } catch (e) { console.warn('Azure history check failed:', e.message); return []; }
+    azHistCache = parseAzureText(text);
+  } catch (e) { console.warn('Azure history check failed:', e.message); azHistCache = []; }
+  return azHistCache;
 }
 
 if (!TENANT_ID || !CLIENT_ID) {
