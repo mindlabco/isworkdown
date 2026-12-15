@@ -245,12 +245,13 @@ for (const [id, names] of Object.entries(MAP)) for (const n of names) (svcToApps
 const knownIssues = recent
   .filter(i => i.classification === 'incident' && svcToApps[lc(i.service)])
   .map(i => ({ id: i.id, apps: svcToApps[lc(i.service)], title: clean(i.title), state: i.isResolved ? 'fixed' : 'open',
-    since: i.startDateTime, fixed: i.isResolved ? (i.endDateTime || i.lastModifiedDateTime) : null }))
+    since: i.startDateTime, fixed: i.isResolved ? (i.endDateTime || i.lastModifiedDateTime) : null,
+    level: /unable to access|outage|multiple (services|regions|connection)|cannot (sign|access)|widespread/i.test(i.title || '') ? 'bad' : 'warn' }))
   ;
 const azPast = (await azureHistory()).filter(i => new Date(i.fixed || i.since) >= weekAgo || new Date(i.since) >= weekAgo);
 console.log('Azure history (last 7 days):', azPast.map(i => i.id + ' ' + i.since).join(', ') || 'none');
-if (services.azure && services.azure.status !== 'ok') knownIssues.push({ id: 'azure-live', apps: ['azure'], title: 'Azure: ' + (services.azure.title || 'problem reported'), state: 'open', since: services.azure.since || now.toISOString(), fixed: null });
-knownIssues.push(...azPast.map(({ level, ...i }) => i));
+if (services.azure && services.azure.status !== 'ok') knownIssues.push({ id: 'azure-live', apps: ['azure'], title: 'Azure: ' + (services.azure.title || 'problem reported'), state: 'open', since: services.azure.since || now.toISOString(), fixed: null, level: services.azure.status });
+knownIssues.push(...azPast);
 knownIssues.sort((a, b) => (a.state === b.state ? new Date(b.since) - new Date(a.since) : a.state === 'open' ? -1 : 1));
 knownIssues.splice(12);
 const out = { sample: false, checked: now.toISOString(), services, knownIssues };
