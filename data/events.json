@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-15T19:49:43.165Z",
+  "app": "zoom",
+  "name": "Zoom",
+  "from": "ok",
+  "to": "warn",
+  "title": "Service Degradation Affecting Inbound Calls for a subset of users with Zoom Contact Center"
+ },
+ {
   "t": "2026-12-15T01:11:52.414Z",
   "app": "copilot",
   "name": "Microsoft 365 Copilot",
