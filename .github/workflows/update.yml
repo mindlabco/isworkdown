@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p site
           node scripts/build-apps-json.mjs site/apps.json
-          cp -r index.html apps.js embed.js anim.css anim.js CNAME robots.txt sitemap.xml .well-known .nojekyll fonts status check words alerts embed privacy badge widget integrations press site/
+          cp -r index.html apps.js embed.js anim.css anim.js CNAME robots.txt sitemap.xml .well-known .nojekyll fonts status check words alerts embed privacy badge widget integrations press teams downloads site/
       - name: Get live status from Microsoft
         env:
           TENANT_ID: 5cbcd659-7093-4c28-8d18-a31215e4513f   # Mindlab Systems tenant (not secret)

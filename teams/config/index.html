@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up the tab · Is Work Down?</title>
+<meta name="claude:search" content="Setup page for the Is Work Down? Microsoft Teams channel tab: pick which Microsoft 365, Copilot, Power Platform or developer apps the team sees, then save the tab. Shows a live preview of the status widget.">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Inter';font-weight:100 900;src:url('../../fonts/inter-var.woff2') format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1e26);--ink:light-dark(#17191f,#eceef2);--soft:light-dark(#5d6372,#a8afbe);--line:light-dark(#e7e8ed,#2a2e3a);--or:#ff8a3d;--gr:#3cc47d}
+body{margin:0;padding:18px;background:transparent;color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}p{color:var(--soft);margin:0 0 12px}
+button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:40px;padding:0 12px;cursor:pointer}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+iframe{width:100%;max-width:520px;border:0;border-radius:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Is Work Down? for this channel</h1>
+<p>Pick a ready-made set, or choose the apps yourself. Then select <b>Save</b> below.</p>
+<div class="opts" id="presets">
+ <button data-set="teams,outlook,files,office,copilot,signin">Help desk basics</button>
+ <button data-set="copilot,cp-teams,cp-outlook,cp-office,cp-files,cp-studio">Copilot</button>
+ <button data-set="pp-apps,pp-automate,pp-dataverse,pp-pages,powerbi,cp-studio">Power Platform</button>
+ <button data-set="dev-git,dev-actions,dev-ado-repos,dev-ado-pipelines,cp-github,azure">Developers</button>
+</div>
+<div id="pick"></div>
+<iframe id="prev" title="Preview" height="360"></iframe>
+<script src="../../apps.js"></script>
+<script src="../teams-js.min.js"></script>
+<script>
+{
+const IWD=window.IWD,esc=IWD.esc;let apps=['teams','outlook','files','office','copilot','signin'];
+{const st=document.createElement('style');st.textContent=IWD.PICKER_CSS;document.head.appendChild(st)}
+function url(){return 'https://isworkdown.com/widget/?apps='+apps.join(',')+'&theme=auto&layout=list&title=Microsoft%20365%20status'}
+function draw(){
+ document.getElementById('pick').innerHTML=IWD.GROUPS.map(g=>'<div class="pk-g"><h3>'+esc(g.name)+'</h3><div class="pk-chips">'+IWD.APPS.filter(a=>a.group===g.id).map(a=>{const n=apps.indexOf(a.id)+1;return '<button type="button" class="pk-chip" data-id="'+a.id+'" aria-pressed="'+(n>0)+'">'+(n?'<b>'+n+'</b>':'')+esc(a.name)+'</button>'}).join('')+'</div></div>').join('');
+ document.getElementById('prev').src='../../widget/?apps='+apps.join(',')+'&theme=auto';
+ if(window.microsoftTeams&&microsoftTeams.pages)try{microsoftTeams.pages.config.setValidityState(apps.length>0)}catch(e){}
+}
+document.addEventListener('click',e=>{const c=e.target.closest('.pk-chip'),p=e.target.closest('[data-set]');
+ if(c){const id=c.dataset.id;apps=apps.includes(id)?apps.filter(x=>x!==id):[...apps,id];draw()}
+ else if(p){apps=p.dataset.set.split(',');draw()}});
+draw();
+if(window.microsoftTeams){
+ microsoftTeams.app.initialize().then(()=>{
+  microsoftTeams.pages.config.registerOnSaveHandler(ev=>{
+   microsoftTeams.pages.config.setConfig({entityId:'isworkdown-'+apps.join('-').slice(0,60),contentUrl:url(),websiteUrl:'https://isworkdown.com/status/',suggestedDisplayName:'Is Microsoft down?'}).then(()=>ev.notifySuccess()).catch(()=>ev.notifyFailure('Could not save'));
+  });
+  microsoftTeams.pages.config.setValidityState(true);
+ }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
