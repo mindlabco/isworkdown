@@ -105,15 +105,37 @@ window.IWD_APPS=[
   bad:['Azure Pipelines isn\'t running in some regions.','Hold releases. Re-run failed pipelines once this goes green.']},
  {id:'dev-ado-artifacts',group:'dev',name:'Azure Artifacts',what:'Package feeds in Azure DevOps',
   warn:['Package feeds may be slow in some regions.','Use cached packages if you can. Retry later.'],
-  bad:['Azure Artifacts isn\'t working in some regions.','Builds that restore packages may fail. Wait before re-running.']}
+  bad:['Azure Artifacts isn\'t working in some regions.','Builds that restore packages may fail. Wait before re-running.']},
+ {id:'zoom',group:'other',name:'Zoom',what:'Video meetings, phone and chat',
+  warn:['Some Zoom meetings or features may not work properly.','If a meeting won\'t join, try the web browser version or dial in by phone.'],
+  bad:['Zoom isn\'t working for a lot of people.','Move urgent meetings to Teams or a phone call. Tell people the plan.']},
+ {id:'slack',group:'other',name:'Slack',what:'Team chat and channels',
+  warn:['Some Slack messages or features may be slow or fail.','Refresh Slack (Ctrl + R). Messages that fail will show a red mark — send them again later.'],
+  bad:['Slack isn\'t working for a lot of people.','Use email or Teams for anything urgent.']},
+ {id:'gworkspace',group:'other',name:'Google Workspace',what:'Gmail, Drive, Docs, Meet and Calendar',
+  warn:['Some Google apps may be slow or not work properly.','Save a copy of your work. Try again in a few minutes.'],
+  bad:['Some Google apps aren\'t working for a lot of people.','Use the phone or another tool for anything urgent. Don\'t keep retrying uploads.']},
+ {id:'salesforce',group:'other',name:'Salesforce',what:'CRM, sales and service tools',
+  warn:['Some Salesforce features may be slow for some customers.','Save your work often. Try the action again in a few minutes.'],
+  bad:['Salesforce isn\'t working for a lot of customers.','Note customer details on paper or in a doc and enter them later.']},
+ {id:'aws',group:'other',name:'Amazon Web Services (AWS)',what:'Amazon\'s cloud — many websites and apps run on it',
+  warn:['Some AWS services are having problems in some regions.','Websites and apps that run on AWS may be slow. Nothing to fix on your computer.'],
+  bad:['AWS has a big outage in some regions.','Many websites and apps may be down. Wait for AWS to fix it.']},
+ {id:'jira',group:'other',name:'Jira',what:'Tickets, boards and sprints (Atlassian)',
+  warn:['Jira may be slow or some features may fail.','Save your comments somewhere else before posting. Retry later.'],
+  bad:['Jira isn\'t working for a lot of people.','Keep a quick list of updates and add them when Jira is back.']},
+ {id:'confluence',group:'other',name:'Confluence',what:'Team pages and documentation (Atlassian)',
+  warn:['Confluence may be slow or some pages may not load.','Copy your edits to a doc before saving, just in case.'],
+  bad:['Confluence isn\'t working for a lot of people.','Use a saved copy or PDF of the page if you have one.']}
 ];
 
 /* Groups, default fixes and the shared "pick my apps" picker (used by the homepage and the status page). */
 window.IWD = (function () {
   const APPS = window.IWD_APPS;
-  const GROUPS = [{ id: 'work', name: 'Work apps' }, { id: 'power', name: 'Power Platform' }, { id: 'copilot', name: 'Copilot everywhere' }, { id: 'dev', name: 'Developer tools' }];
+  const GROUPS = [{ id: 'work', name: 'Work apps' }, { id: 'power', name: 'Power Platform' }, { id: 'copilot', name: 'Copilot everywhere' }, { id: 'dev', name: 'Developer tools' }, { id: 'other', name: 'Other work tools' }];
   const FIX = {
     copilot: ['Start a new Copilot chat and ask again.', 'Check you are signed in with your work account.', 'Some Copilot features need a paid licence. Ask IT if you have one.'],
+    other: ['Check the company\'s own status page for the latest.', 'Sign out and sign in again.', 'Try the web version, or the app if you\'re in the browser.'],
     dev: ['Check your internet and VPN.', 'Sign out of the tool and sign in again.', 'Try again in a few minutes. Your local work is safe.']
   };
   APPS.forEach(a => { a.group = a.group || 'work'; a.fix = a.fix || FIX[a.group]; });
@@ -182,5 +204,52 @@ window.IWD = (function () {
     cs.textContent = '.iwd-clock{display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;padding:3px 10px;border-radius:99px;white-space:nowrap;background:light-dark(#fff1e6,#2a1d12);color:light-dark(#a24a00,#ffb27a)}.iwd-clock.bad{background:light-dark(#fde8e8,#2d1517);color:light-dark(#b42318,#ff9a9e)}@media (prefers-reduced-motion:reduce){.iwd-clock{transition:none}}';
     (document.head || document.documentElement).appendChild(cs);
   }
-  return { APPS, GROUPS, getMine, setMine, matches, picker, esc, PICKER_CSS, dur, clockHtml };
+
+  // ---- Azure regions: people can pick theirs, and Azure problems elsewhere stay calm ----
+  const AZ_REGIONS = ["Australia Central", "Australia Central 2", "Australia East", "Australia Southeast", "Austria East", "Belgium Central", "Brazil South", "Brazil Southeast", "Canada Central", "Canada East", "Central India", "Central US", "Chile Central", "Denmark East", "East Asia", "East US", "East US 2", "France Central", "France South", "Germany North", "Germany West Central", "Indonesia Central", "Israel Central", "Italy North", "Japan East", "Japan West", "Korea Central", "Korea South", "Malaysia West", "Mexico Central", "New Zealand North", "North Central US", "North Europe", "Norway East", "Norway West", "Poland Central", "Qatar Central", "South Africa North", "South Africa West", "South Central US", "South India", "Southeast Asia", "Spain Central", "Sweden Central", "Switzerland North", "Switzerland West", "Taiwan North", "UAE Central", "UAE North", "UK South", "UK West", "US Gov Arizona", "US Gov Texas", "US Gov Virginia", "West Central US", "West Europe", "West India", "West US", "West US 2", "West US 3", "Saudi Arabia East"];
+  function findRegions(text) {
+    const t = String(text || '');
+    // Longest names first, so "East US 2" wins over "East US".
+    const found = [];
+    let rest = t;
+    [...AZ_REGIONS].sort((a, b) => b.length - a.length).forEach(r => {
+      const re = new RegExp('\\b' + r.replace(/ /g, '\\s+') + '\\b', 'i');
+      if (re.test(rest)) { found.push(r); rest = rest.replace(new RegExp(re.source, 'gi'), ' '); }
+    });
+    return AZ_REGIONS.filter(r => found.includes(r));
+  }
+  function getRegions() { try { const m = JSON.parse(localStorage.getItem('iwd-azregions')); return Array.isArray(m) && m.length ? m.filter(r => AZ_REGIONS.includes(r)) : null; } catch (e) { return null; } }
+  function setRegions(m) { try { if (m && m.length) localStorage.setItem('iwd-azregions', JSON.stringify(m)); else localStorage.removeItem('iwd-azregions'); } catch (e) { } }
+  const outside = (regs, mine) => !!(mine && regs && regs.length && !regs.some(r => mine.includes(r)));
+  // Returns a copy of status data with Azure problems outside the visitor's regions turned calm (and noted).
+  function applyRegions(d) {
+    const mine = getRegions();
+    if (!mine || !d || !d.services) return d;
+    const x = JSON.parse(JSON.stringify(d));
+    const az = x.services.azure;
+    if (az && az.status !== 'ok' && outside(az.regions, mine)) x.services.azure = { status: 'ok', elsewhere: { regions: az.regions, title: az.title } };
+    x.knownIssues = (x.knownIssues || []).filter(i => !(i.apps.includes('azure') && outside(i.regions, mine)));
+    return x;
+  }
+  function regionUI(svc) {
+    const mine = getRegions();
+    const note = svc && svc.elsewhere ? '<p class="az-else">Azure has problems in ' + esc(svc.elsewhere.regions.join(', ')) + ' — not in your regions.</p>' : '';
+    return note + '<details class="az-reg"><summary>Your Azure regions: <b>' + (mine ? esc(mine.join(', ')) : 'All regions') + '</b> · Change</summary>'
+      + '<p class="az-hint">Pick the regions your company uses. Azure problems in other regions won\'t turn your light orange. Problems Microsoft says hit "multiple regions" always show.</p>'
+      + '<div class="az-list">' + AZ_REGIONS.map(r => '<label><input type="checkbox" value="' + esc(r) + '"' + (mine && mine.includes(r) ? ' checked' : '') + '> ' + esc(r) + '</label>').join('') + '</div>'
+      + '<p class="az-act"><button type="button" class="az-save">Save my regions</button> <button type="button" class="az-clear">Show all regions</button></p></details>';
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('.az-save, .az-clear');
+      if (!b) return;
+      const box = b.closest('.az-reg');
+      setRegions(b.classList.contains('az-clear') ? null : [...box.querySelectorAll('input:checked')].map(i => i.value));
+      location.reload();
+    });
+    const rs = document.createElement('style');
+    rs.textContent = '.az-reg{margin-top:10px;font-size:15px}.az-reg summary{cursor:pointer;color:var(--soft)}.az-hint{font-size:14px;color:var(--soft)}.az-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;max-height:260px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:12px}.az-list label{display:flex;gap:6px;align-items:center;font-size:14px;min-height:30px}.az-act button{min-height:40px;padding:0 14px;border-radius:99px;margin-top:8px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.az-save{background:var(--or,#ff8a3d);color:#1a0f05;border:0}.az-clear{background:none;border:1px solid var(--line);color:inherit}.az-else{font-size:14px;color:var(--soft);margin:6px 0 0}';
+    (document.head || document.documentElement).appendChild(rs);
+  }
+  return { APPS, GROUPS, getMine, setMine, matches, picker, esc, PICKER_CSS, dur, clockHtml, AZ_REGIONS, findRegions, getRegions, setRegions, applyRegions, regionUI };
 })();

@@ -41,7 +41,7 @@ header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 <header><div class="wrap">
   <a class="brand" href="../"><span class="grad">Is Work Down?</span></a>
-  <nav class="nav" aria-label="Site"><a href="../check/">Is it just me?</a><a href="../alerts/">Alerts</a><a href="../words/">What words mean</a><a href="../embed/">Embed</a></nav>
+  <nav class="nav" aria-label="Site"><a href="../check/">Is it just me?</a><a href="../changes/">Coming soon</a><a href="../alerts/">Alerts</a><a href="../words/">What words mean</a><a href="../embed/">Embed</a></nav>
   <span class="checked" id="checked">Checking…</span>
   <button id="themeBtn" aria-pressed="true">Light mode</button>
   <button id="pickBtn" aria-expanded="false" aria-controls="picker">Pick my apps</button>
@@ -169,10 +169,10 @@ footer p{margin:0 0 8px;max-width:80ch}
 footer a{color:inherit}.tm{font-size:12px;opacity:.8}
 </style>
 <footer><div class="wrap">
-  <p><b class="grad">Is Work Down?</b> checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
+  <p><b class="grad">Is Work Down?</b> checks the official status pages every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
   <p>Official pages: <a href="https://status.cloud.microsoft">status.cloud.microsoft</a> · <a href="https://azure.status.microsoft">azure.status.microsoft</a> · <a href="https://github.com/mindlabco/isworkdown">Source code</a> · <a href="../privacy/">Privacy</a></p>
   <p>Made by Paras Dodhia. More free tools at <a href="https://priceitkit.com">Price It Kit</a>. Read more on <a href="https://blog.dodhia.co">The Signal</a>.</p>
-  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
+  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Zoom, Slack, Google Workspace, Salesforce, AWS, Jira and Confluence are trademarks of their owners. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
 </div></footer>
 
 <script src="../apps.js"></script>
@@ -217,7 +217,7 @@ function card(a){const x=st(a.id),k=RANK[x.status]!=null?x.status:'ok';
    +(k==='ok'?'':'<p class="todo"><b>What to do</b>'+esc(a[k][1])+'</p>'
    +(x.since?'<p class="since">Started '+esc(ago(x.since))+(x.updated?' · Last updated '+esc(ago(x.updated)):'')+'</p>':'')
    +(x.title||x.detail?'<details><summary>Read the official words</summary><p><b>'+esc(x.title)+'</b>\n'+esc(x.detail)+'</p></details>':''))
-   +help(a,k)+'</article>'}
+   +(a.id==='azure'?IWD.regionUI(x):'')+help(a,k)+'</article>'}
 function st(id){return (data&&data.services||{})[id]||{status:'ok'}}
 function probs(list){return list.filter(a=>st(a.id).status!=='ok').length}
 function drawTabs(){
@@ -292,7 +292,7 @@ $('pickDone').addEventListener('click',()=>{$('picker').classList.remove('open')
 $('pickBtn').addEventListener('click',()=>{const p=$('picker'),o=p.classList.toggle('open');$('pickBtn').setAttribute('aria-expanded',o);if(o)pk.focus()});
 
 async function load(){
- try{const r=await fetch('../status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;data=await r.json();lastOk=true}
+ try{const r=await fetch('../status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;data=IWD.applyRegions(await r.json());lastOk=true}
  catch(e){lastOk=false;if(!data){$('headline').textContent='Can\'t reach the status data right now.';$('sub').textContent='Try again in a minute, or check status.cloud.microsoft.';$('checked').textContent='Not checked yet'}}
  render()}
 $('sections').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=$('msg-'+b.dataset.id);

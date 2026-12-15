@@ -62,10 +62,10 @@ footer p{{margin:0 0 8px;max-width:80ch}}footer a{{color:inherit}}.tm{{font-size
 '''
 FOOT='''
 <footer><div class="wrap">
-  <p><b class="grad">Is Work Down?</b> checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
+  <p><b class="grad">Is Work Down?</b> checks the official status pages every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
   <p>Official pages: <a href="https://status.cloud.microsoft">status.cloud.microsoft</a> · <a href="https://azure.status.microsoft">azure.status.microsoft</a> · <a href="https://github.com/mindlabco/isworkdown">Source code</a> · <a href="../privacy/">Privacy</a></p>
   <p>Made by Paras Dodhia. More free tools at <a href="https://priceitkit.com">Price It Kit</a>. Read more on <a href="https://blog.dodhia.co">The Signal</a>.</p>
-  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
+  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Zoom, Slack, Google Workspace, Salesforce, AWS, Jira and Confluence are trademarks of their owners. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
 </div></footer>
 <script>
 {
@@ -80,7 +80,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy
 }
 </script>
 '''
-PAGES=[('check','Is it just me?'),('alerts','Alerts'),('words','What words mean'),('embed','Embed')]
+PAGES=[('check','Is it just me?'),('changes','Coming soon'),('alerts','Alerts'),('words','What words mean'),('embed','Embed')]
 def nav(cur): return ''.join(f'<a href="../{k}/"'+(' aria-current="page"' if k==cur else '')+f'>{v}</a>' for k,v in PAGES)
 def page(slug,title,search,desc,body,script=''):
     html=HEAD.format(title=title,search=search,desc=desc,nav=nav(slug))+body+FOOT+(f'<script>\n{{\n{script}\n}}\n</script>\n' if script else '')+'</body>\n</html>\n'
@@ -176,7 +176,7 @@ page('alerts','Alerts',
 <div class="panel"><span class="tag">Just one app</span><h2>Only the app you care about</h2><p class="muted" style="margin-bottom:12px">Every app has its own feed. Pick one, then use its address in the steps below.</p>
 <select id="appSel" style="width:100%;min-height:48px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px"></select>
 <div class="row"><code id="feed1">https://isworkdown.com/feeds/teams.xml</code><button class="primary" data-copy="feed1">Copy</button></div></div>
-<div class="panel"><span class="tag">Microsoft Teams</span><h2>Post changes to a Teams chat or channel</h2><ol class="steps">
+<div class="panel"><span class="tag">Microsoft Teams</span><h2>Post changes to a Teams chat or channel</h2><p><a class="primary" style="display:inline-block;padding:10px 16px;border-radius:99px;text-decoration:none;margin-bottom:10px" href="../teams-alerts/">Use the step-by-step builder (with a tidy card)</a></p><h2 style="font-size:18px">Or the quick way</h2><ol class="steps">
 <li>Go to <b>make.powerautomate.com</b> and choose <b>Create</b>, then <b>Automated cloud flow</b>.</li>
 <li>Pick the trigger <b>When a feed item is published</b> (RSS). Paste the feed address above.</li>
 <li>Add the action <b>Post message in a chat or channel</b> (Microsoft Teams). Choose where it goes.</li>
@@ -295,3 +295,98 @@ page('privacy','Privacy',
 </div>
 </main>
 ''')
+
+# ---------- COMING SOON (Message Center in plain words) ----------
+page('changes','Coming soon',
+ "What's changing in Microsoft 365 soon, in plain words: features going away, new features and big changes from Microsoft's Message Center, grouped by month. Filter to your own apps, search, and see what IT needs to act on.",
+ "What's changing in Microsoft 365 soon, in plain words. Features going away, new features and big changes, by month.",
+'''<main class="wrap">
+<style>.cbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 18px}.cbar input{flex:1 1 240px;min-height:48px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:inherit;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.chip[aria-pressed=true]{background:var(--orsoft,#2a1d12);border-color:var(--or,#ff8a3d)}
+.mon{margin:26px 0 10px;font-size:clamp(20px,2.4vw,26px)}.cs{display:grid;gap:12px}.c{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 20px}
+.c h3{font-size:18px;line-height:1.3;margin:6px 0}.c .meta{font-size:14px;color:var(--soft)}.c p{margin:8px 0 0}.lb{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;margin:0 6px 4px 0;background:var(--card);border:1px solid var(--line)}
+.lb.go{background:light-dark(#fde8e8,#2d1517);color:light-dark(#b42318,#ff9a9e);border-color:transparent}.lb.new{background:var(--grsoft);color:var(--gr);border-color:transparent}.lb.big{background:light-dark(#fff1e6,#2a1d12);color:light-dark(#a24a00,#ffb27a);border-color:transparent}
+.when{font-weight:700}.when.act{color:light-dark(#b42318,#ff9a9e)}.note{background:var(--panel);border:1px dashed var(--line);border-radius:20px;padding:20px}</style>
+<section class="top"><span class="eyebrow"><i aria-hidden="true"></i>Plan ahead</span><h1>What's <span class="grad">changing</span> soon</h1><p class="lede">Microsoft posts hundreds of change notices for IT. Here are the ones that matter to everyday people: what's going away, what's new, and when. Checked every 10 minutes.</p></section>
+<div class="cbar" role="search"><input id="cq" type="search" placeholder="Search, e.g. Teams, Outlook, retire" aria-label="Search changes"><button class="chip" id="cmine" aria-pressed="false">My apps</button><button class="chip" data-l="Going away" aria-pressed="false">Going away</button><button class="chip" data-l="New feature" aria-pressed="false">New features</button><button class="chip" data-l="Big change" aria-pressed="false">Big changes</button></div>
+<div id="clist" aria-live="polite"><p class="muted">Loading…</p></div>
+<p class="muted" style="font-size:14px;margin-top:24px">From Microsoft's Message Center. The summary is Microsoft's own first lines. Dates are Microsoft's plans and often move. IT can open the full notice by its ID (like MC123456) in the Microsoft 365 admin centre.</p>
+</main>
+<script src="../apps.js"></script>
+''',
+r'''const $=id=>document.getElementById(id),esc=window.IWD.esc,A=window.IWD.APPS;
+const name=id=>(A.find(a=>a.id===id)||{name:id}).name;
+const F={q:'',mine:false,l:null};let D=null;
+const mine=window.IWD.getMine();if(!mine)$('cmine').hidden=true;
+const fmtM=d=>d.toLocaleDateString([], {month:'long',year:'numeric'});
+const fmtD=d=>d.toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
+function when(i){const d=new Date(i.when);if(i.whenKind==='act')return '<span class="when act">IT must act by '+esc(fmtD(d))+'</span>';if(i.whenKind==='roll')return '<span class="when">Planned for '+esc(i.whenText||fmtM(d))+'</span>';return 'Posted '+esc(fmtD(new Date(i.posted)))}
+function lab(l){const c=l==='Going away'?'go':l==='New feature'?'new':l==='Big change'?'big':'';return '<span class="lb '+c+'">'+esc(l)+'</span>'}
+function draw(){
+ if(!D){return}
+ if(D.needsPermission||!D.items){ $('clist').innerHTML='<div class="note"><h2 style="font-size:22px">Almost ready</h2><p>This page is being switched on. Check back soon.</p></div>';return}
+ const q=F.q.toLowerCase();
+ const list=D.items.filter(i=>(!F.mine||i.apps.some(a=>mine.includes(a)))&&(!F.l||i.labels.includes(F.l))&&(!q||(i.title+' '+i.summary+' '+i.services.join(' ')+' '+i.id).toLowerCase().includes(q)));
+ if(!list.length){$('clist').innerHTML='<p class="muted">Nothing matches. Try another word or clear the filters.</p>';return}
+ const now=new Date(),thisM=now.getFullYear()*12+now.getMonth();const groups={};
+ list.forEach(i=>{const d=new Date(i.when),m=d.getFullYear()*12+d.getMonth();const key=m<thisM?'0':String(m);(groups[key]=groups[key]||[]).push(i)});
+ $('clist').innerHTML=Object.keys(groups).sort((a,b)=>a-b).map(k=>{const m=+k;const t=k==='0'?'Already started':m===thisM?'This month':m===thisM+1?'Next month':fmtM(new Date(Math.floor(m/12),m%12,1));
+  return '<h2 class="mon">'+esc(t)+' <span class="muted" style="font-size:15px;font-weight:500">'+groups[k].length+'</span></h2><div class="cs">'+groups[k].map(i=>'<article class="c"><div>'+i.labels.map(lab).join('')+'</div><h3>'+esc(i.title)+'</h3><div class="meta">'+when(i)+' · '+esc((i.apps.length?i.apps.map(name):i.services).join(', '))+' · '+esc(i.id)+'</div><p>'+esc(i.summary)+'</p></article>').join('')+'</div>'}).join('');
+}
+$('cq').addEventListener('input',e=>{F.q=e.target.value;draw()});
+$('cmine').addEventListener('click',e=>{F.mine=!F.mine;e.target.setAttribute('aria-pressed',F.mine);draw()});
+document.querySelectorAll('.chip[data-l]').forEach(b=>b.addEventListener('click',()=>{F.l=F.l===b.dataset.l?null:b.dataset.l;document.querySelectorAll('.chip[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===F.l));draw()}));
+fetch('../changes.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{D=d;draw()}).catch(()=>{D={needsPermission:true};draw()});''')
+
+# ---------- AUTO-POST TO TEAMS ----------
+page('teams-alerts','Auto-post to Teams',
+ "Step-by-step: make a Power Automate flow that posts a tidy card to a Microsoft Teams channel whenever one of your chosen apps (Teams, Outlook, Zoom, Azure and more) goes down or works again. Pick your apps and the page writes the trigger condition and the Adaptive Card for you to paste.",
+ "Post a tidy card to a Teams channel when your apps go down or come back. Pick apps, copy, paste. About 5 minutes.",
+'''<main class="wrap">
+<style>.st{display:grid;gap:14px}.st .panel h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:8px}.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:99px;background:var(--or,#ff8a3d);color:#1a0f05;font-weight:800;margin-right:8px}
+.apick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;max-height:320px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:14px}.apick h4{grid-column:1/-1;margin:8px 0 2px;font-size:14px;color:var(--soft)}.apick label{display:flex;gap:8px;align-items:center;min-height:34px;font-size:15px}
+pre.code{white-space:pre-wrap;word-break:break-all;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;max-height:260px;overflow:auto;margin:0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.opt label{display:flex;gap:8px;align-items:center;min-height:36px}
+ol.steps{margin:6px 0 0 20px;line-height:1.7}ol.steps b{background:var(--card);border-radius:6px;padding:0 5px}</style>
+<section class="top"><span class="eyebrow"><i aria-hidden="true"></i>For IT and help desk teams</span><h1>Auto-post to <span class="grad">Teams</span></h1><p class="lede">When an app your company uses goes down or works again, a tidy card appears in your Teams channel by itself. Pick your apps below, then copy and paste three things into Power Automate. About 5 minutes, no code.</p></section>
+<div class="st">
+<div class="panel"><h2><span class="num">1</span>Pick your apps</h2><div class="row" style="margin:0 0 10px"><button class="chip" id="tmine" type="button">Use my dashboard apps</button><button class="chip" id="tnone" type="button">Clear</button></div><div class="apick" id="apick"></div>
+<div class="opt" style="margin-top:10px"><label><input type="radio" name="when" value="all" checked> Post when it breaks <b>and</b> when it works again</label><label><input type="radio" name="when" value="bad"> Only post when it breaks</label></div></div>
+<div class="panel"><h2><span class="num">2</span>Make the flow</h2>
+<ol class="steps"><li>Go to <a href="https://make.powerautomate.com">make.powerautomate.com</a>. Click <b>Create</b>, then <b>Automated cloud flow</b>.</li>
+<li>Name it <b>Is Work Down alerts</b>. In the trigger search, type <b>RSS</b> and pick <b>When a feed item is published</b>. Click <b>Create</b>.</li>
+<li>In <b>The RSS feed URL</b>, paste this address:</li></ol>
+<div class="row"><pre class="code" id="o-feed" style="flex:1 1 260px">https://isworkdown.com/feed.xml</pre><button class="primary" data-copy="o-feed">Copy</button></div></div>
+<div class="panel"><h2><span class="num">3</span>Only your apps</h2>
+<ol class="steps"><li>Click the trigger, then its <b>Settings</b> tab.</li><li>Under <b>Trigger conditions</b>, click <b>+ Add</b> and paste this. It makes the flow skip apps you didn't pick.</li></ol>
+<div class="row"><pre class="code" id="o-cond" style="flex:1 1 260px"></pre><button class="primary" data-copy="o-cond">Copy</button></div></div>
+<div class="panel"><h2><span class="num">4</span>Post the card</h2>
+<ol class="steps"><li>Click <b>+</b> under the trigger and add <b>Post card in a chat or channel</b> (Microsoft Teams).</li><li>Set <b>Post as</b> to <b>Flow bot</b>, <b>Post in</b> to <b>Channel</b>, then pick your <b>Team</b> and <b>Channel</b>.</li><li>In <b>Adaptive Card</b>, paste this. Then click <b>Save</b>. Done.</li></ol>
+<div class="row"><pre class="code" id="o-card" style="flex:1 1 260px"></pre><button class="primary" data-copy="o-card">Copy</button></div>
+<p class="muted" style="font-size:14px;margin-top:10px">Power Automate checks the feed every few minutes, and our site checks every 10 minutes, so a card can take up to about 15 minutes to appear. Want a test? Click <b>Test</b>, then <b>Manually</b>: the next change will post.</p></div>
+</div></main>
+<script src="../apps.js"></script>
+''',
+r'''const $=id=>document.getElementById(id),A=window.IWD.APPS,G=window.IWD.GROUPS,esc=window.IWD.esc;
+$('apick').innerHTML=G.map(g=>'<h4>'+esc(g.name)+'</h4>'+A.filter(a=>a.group===g.id).map(a=>'<label><input type="checkbox" value="'+a.id+'"'+(['teams','outlook','files','office','azure'].includes(a.id)?' checked':'')+'> '+esc(a.name)+'</label>').join('')).join('');
+const sel=()=>[...document.querySelectorAll('#apick input:checked')].map(i=>A.find(a=>a.id===i.value));
+const q=s=>"'"+String(s).replace(/'/g,"''")+"'";
+function build(){
+ const apps=sel(),T="triggerOutputs()?['body/title']";
+ const parts=apps.map(a=>'startsWith('+T+', '+q(a.name+' ')+')');
+ const only=document.querySelector('input[name=when]:checked').value==='bad';
+ let cond=!parts.length?'@false':parts.length===1?parts[0]:'or('+parts.join(', ')+')';
+ if(parts.length){if(only)cond='and('+cond+', not(endsWith('+T+", 'is working again')))";cond='@'+cond}
+ $('o-cond').textContent=apps.length?cond:'Pick at least one app above.';
+ const card={type:'AdaptiveCard',$schema:'http://adaptivecards.io/schemas/adaptive-card.json',version:'1.4',body:[
+  {type:'TextBlock',text:'Is Work Down?',size:'Small',weight:'Bolder',color:'Accent'},
+  {type:'TextBlock',text:"@{triggerOutputs()?['body/title']}",size:'Large',weight:'Bolder',wrap:true},
+  {type:'TextBlock',text:"@{triggerOutputs()?['body/summary']}",wrap:true,spacing:'Small'},
+  {type:'TextBlock',text:'Checked by isworkdown.com from the official status pages.',size:'Small',isSubtle:true,wrap:true}],
+  actions:[{type:'Action.OpenUrl',title:'Open the status board',url:'https://isworkdown.com/status/'},{type:'Action.OpenUrl',title:'Is it just me?',url:'https://isworkdown.com/check/'}]};
+ $('o-card').textContent=JSON.stringify(card,null,2);
+}
+document.addEventListener('change',e=>{if(e.target.closest('#apick')||e.target.name==='when')build()});
+const mine=window.IWD.getMine();if(!mine)$('tmine').hidden=true;
+$('tmine').addEventListener('click',()=>{document.querySelectorAll('#apick input').forEach(i=>i.checked=mine.includes(i.value));build()});
+$('tnone').addEventListener('click',()=>{document.querySelectorAll('#apick input').forEach(i=>i.checked=false);build()});
+build();''')

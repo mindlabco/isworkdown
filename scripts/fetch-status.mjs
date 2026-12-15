@@ -2,6 +2,10 @@
 // M365: Microsoft Graph service health (app registration with ServiceHealth.Read.All, application permission).
 // Azure: the public Azure status RSS feed (lists only active incidents).
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
+import vm from 'node:vm';
+const IWDX = (() => { const w = {}; return w; })();
+vm.runInNewContext(await readFile(new URL('../apps.js', import.meta.url), 'utf8'), { window: IWDX });
+const azRegions = text => /multiple (azure )?regions|all regions|global(ly)?\b|worldwide/i.test(text) ? [] : IWDX.IWD.findRegions(text);
 
 const { TENANT_ID, CLIENT_ID, CLIENT_SECRET } = process.env;
 const SITE = process.argv[2] || 'site';
@@ -69,7 +73,10 @@ async function azure() {
     });
     if (!items.length) return { status: 'ok' };
     const big = items.length > 2 || items.some(i => /outage|unable to access|widespread|multiple regions/i.test(i.title + ' ' + i.detail));
+    const regs = items.map(i => azRegions(i.title + ' ' + i.detail.slice(0, 800)));
+    const regions = regs.some(r => !r.length) ? [] : [...new Set(regs.flat())];
     return {
+      regions,
       status: big ? 'bad' : 'warn',
       since: items.map(i => new Date(i.date)).filter(d => !isNaN(d)).sort((a, b) => a - b)[0]?.toISOString(),
       title: items.map(i => i.title).join(' · '),
@@ -107,7 +114,7 @@ function parseAzureText(text) {
     if (!since && dateLine) { const [mo, da, yr] = dateLine.trim().split('/'); since = new Date(Date.UTC(+yr, mo - 1, +da, 12)); }
     if (!since || !title) return;
     const big = /outage|multiple regions|unable to access|widespread/i.test(title + ' ' + body.slice(0, 600));
-    out.set(id, { id: 'azure-' + id, apps: ['azure'], title, state: mitigated || fixed ? 'fixed' : 'open',
+    out.set(id, { id: 'azure-' + id, apps: ['azure'], regions: azRegions(title + ' ' + body.slice(0, 800)), title, state: mitigated || fixed ? 'fixed' : 'open',
       since: since.toISOString(), fixed: fixed ? fixed.toISOString() : null, level: big ? 'bad' : 'warn' });
   });
   return [...out.values()];
@@ -230,6 +237,75 @@ try {
 } catch (e) { console.warn('Azure DevOps status check failed:', e.message); for (const id of Object.keys(ADO)) services[id] = { status: 'ok' }; }
 
 
+// ---- Other work tools (not Microsoft). Same calm rule: only real incidents count, not notices or maintenance. ----
+const OTHER = ['zoom', 'slack', 'gworkspace', 'salesforce', 'aws', 'jira', 'confluence'];
+const otherKnown = [];
+const weekAgoV = new Date(Date.now() - 7 * 864e5);
+const getJson = async u => { const r = await fetch(u, { headers: { 'User-Agent': 'isworkdown.com status checker' } }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+function calmStatuspage(sum) {
+  const inc = (sum.incidents || []).filter(i => i.impact && i.impact !== 'none' && !/resolved|postmortem/i.test(i.status));
+  const outage = (sum.components || []).some(c => c.status === 'major_outage');
+  const status = inc.some(i => /critical|major/.test(i.impact)) || (outage && inc.length) ? 'bad' : inc.length ? 'warn' : 'ok';
+  const top = inc[0];
+  return status === 'ok' ? { status } : { status, since: top.started_at || top.created_at, updated: top.updated_at, title: top.name,
+    detail: clean(top.incident_updates?.[0]?.body || '').slice(0, 1200), url: top.shortlink };
+}
+async function vendor(id, fn) {
+  try { services[id] = await fn(); } catch (e) { console.warn(id + ' status check failed:', e.message); services[id] = { status: 'ok', note: 'unavailable' }; }
+}
+await vendor('zoom', async () => calmStatuspage(await getJson('https://status.zoom.us/api/v2/summary.json')));
+await vendor('jira', async () => calmStatuspage(await getJson('https://jira-software.status.atlassian.com/api/v2/summary.json')));
+await vendor('confluence', async () => calmStatuspage(await getJson('https://confluence.status.atlassian.com/api/v2/summary.json')));
+await vendor('slack', async () => {
+  const d = await getJson('https://slack-status.com/api/v2.0.0/current');
+  const inc = (d.active_incidents || []).filter(i => /incident|outage/i.test(i.type) && !/resolved|completed/i.test(i.status));
+  const status = inc.some(i => /outage/i.test(i.type)) ? 'bad' : inc.length ? 'warn' : 'ok';
+  const top = inc[0];
+  return status === 'ok' ? { status } : { status, since: top.date_created, updated: top.date_updated, title: top.title,
+    detail: clean(top.notes?.[0]?.body || '').slice(0, 1200), url: top.url };
+});
+await vendor('gworkspace', async () => {
+  const all = await getJson('https://www.google.com/appsstatus/dashboard/incidents.json');
+  const real = all.filter(i => /OUTAGE|DISRUPTION/.test(i.status_impact || ''));
+  const products = i => (i.affected_products || []).map(p => p.title).filter(Boolean).join(', ') || i.service_name || 'Google Workspace';
+  const open = real.filter(i => !i.end);
+  for (const i of real.filter(i => i.end && new Date(i.end) >= weekAgoV)) otherKnown.push({ id: 'g-' + i.id, apps: ['gworkspace'], title: products(i) + ': ' + clean(i.external_desc).slice(0, 160),
+    state: 'fixed', since: i.begin, fixed: i.end, level: /OUTAGE/.test(i.status_impact) ? 'bad' : 'warn' });
+  const status = open.some(i => /OUTAGE/.test(i.status_impact)) ? 'bad' : open.length ? 'warn' : 'ok';
+  const top = open[0];
+  return status === 'ok' ? { status } : { status, since: top.begin, updated: top.modified, title: products(top) + ': ' + clean(top.external_desc).slice(0, 200),
+    detail: clean(top.most_recent_update?.text || '').slice(0, 1200), url: top.uri ? 'https://www.google.com/appsstatus/dashboard/' + top.uri : undefined };
+});
+await vendor('salesforce', async () => {
+  const all = await getJson('https://api.status.salesforce.com/v1/incidents/active');
+  const sev = i => (i.IncidentImpacts || []).filter(m => !m.endTime).map(m => m.severity);
+  // Calm rule: Salesforce runs many separate "instances". Only count problems that hit everyone or the core service.
+  const wide = all.filter(i => (i.affectsAll || i.isCore) && sev(i).length);
+  const status = wide.some(i => sev(i).includes('major')) ? 'bad' : wide.length ? 'warn' : 'ok';
+  const top = wide[0];
+  const ev = top && [...(top.IncidentEvents || [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+  return status === 'ok' ? { status } : { status, since: top.createdAt, updated: top.updatedAt, title: `${(top.serviceKeys || []).join(', ') || 'Salesforce'}: ${top.type || 'problem'}`,
+    detail: clean(ev?.message || '').slice(0, 1200) };
+});
+await vendor('aws', async () => {
+  const r = await fetch('https://health.aws.amazon.com/public/currentevents');
+  if (!r.ok) throw new Error('aws ' + r.status);
+  const buf = new Uint8Array(await r.arrayBuffer());
+  const txt = buf[0] === 0xFF && buf[1] === 0xFE ? new TextDecoder('utf-16le').decode(buf.slice(2)) : buf[0] === 0xFE && buf[1] === 0xFF ? new TextDecoder('utf-16be').decode(buf.slice(2)) : new TextDecoder().decode(buf);
+  const ts = v => { const n = Number(v); return isNaN(n) ? new Date(v) : new Date(n < 1e12 ? n * 1000 : n); };
+  const evs = (JSON.parse(txt.replace(/^﻿/, '')) || []).map(e => {
+    const log = (e.event_log || []).map(l => ({ ...l, t: ts(l.timestamp) })).sort((a, b) => b.t - a.t);
+    return { ...e, start: ts(e.date), last: log[0]?.t || ts(e.date), latest: log[0] };
+  // Calm rule: skip long-running notices (no update in 3 days) and informational ones.
+  }).filter(e => Number(e.status) >= 2 && Date.now() - e.last < 3 * 864e5);
+  const status = evs.some(e => Number(e.status) >= 3) ? 'bad' : evs.length ? 'warn' : 'ok';
+  const top = evs.sort((a, b) => b.last - a.last)[0];
+  return status === 'ok' ? { status } : { status, since: top.start.toISOString(), updated: top.last.toISOString(),
+    title: `${top.service_name || 'AWS'} in ${top.region_name || 'some regions'}: ${top.summary || 'problem reported'}`,
+    detail: clean(top.latest?.message || '').slice(0, 1200), more: evs.length - 1 };
+});
+
+
 
 const now = new Date();
 // ---- Known issues this week: real incidents (open or fixed) in the last 7 days, for the note under the lights ----
@@ -250,16 +326,57 @@ const knownIssues = recent
   ;
 const azPast = (await azureHistory()).filter(i => new Date(i.fixed || i.since) >= weekAgo || new Date(i.since) >= weekAgo);
 console.log('Azure history (last 7 days):', azPast.map(i => i.id + ' ' + i.since).join(', ') || 'none');
-if (services.azure && services.azure.status !== 'ok') knownIssues.push({ id: 'azure-live', apps: ['azure'], title: services.azure.title || 'Problem reported', state: 'open', since: services.azure.since || now.toISOString(), fixed: null, level: services.azure.status });
+if (services.azure && services.azure.status !== 'ok') knownIssues.push({ id: 'azure-live', apps: ['azure'], title: services.azure.title || 'Problem reported', state: 'open', since: services.azure.since || now.toISOString(), fixed: null, level: services.azure.status, regions: services.azure.regions || [] });
 knownIssues.push(...azPast);
+for (const id of OTHER) { const v = services[id]; if (v && v.status !== 'ok') knownIssues.push({ id: 'v-' + id, apps: [id], title: v.title || 'Problem reported', state: 'open', since: v.since || now.toISOString(), fixed: null, level: v.status }); }
+knownIssues.push(...otherKnown);
 knownIssues.sort((a, b) => (a.state === b.state ? new Date(b.since) - new Date(a.since) : a.state === 'open' ? -1 : 1));
 knownIssues.splice(12);
+
+// ---- Coming soon: Microsoft 365 Message Center (planned changes, retirements, new features) in plain words ----
+// Needs the ServiceMessage.Read.All application permission. Without it, changes.json says so and the page explains.
+{
+  let changes = { checked: now.toISOString(), needsPermission: false, items: [] };
+  try {
+    const since = new Date(Date.now() - 120 * 864e5).toISOString();
+    const msgs = await graph(t, `https://graph.microsoft.com/v1.0/admin/serviceAnnouncement/messages?$filter=lastModifiedDateTime ge ${since}&$top=100`);
+    const TAGS = { 'Retirement': 'Going away', 'New feature': 'New feature', 'Feature update': 'Changing', 'User impact': 'You may notice', 'Admin impact': 'For IT', 'Updated message': 'Updated', 'Data privacy': 'Privacy' };
+    const firstWords = html => { const txt = clean(String(html || '').replace(/<\/(p|li|h\d|div)>/gi, '. ').replace(/<br\s*\/?>/gi, '. ')).replace(/\[[^\]]*\]/g, '').replace(/(\.\s*){2,}/g, '. ').trim();
+      const out = []; for (const sen of txt.split(/(?<=[.!?])\s+/)) { if (!sen || sen.length < 8) continue; if ((out.join(' ') + sen).length > 320) break; out.push(sen); if (out.length >= 2) break; } return out.join(' ') || txt.slice(0, 280); };
+    // When does it happen? Message Center rarely gives a clean date, so use: action-by date, else the first month/year in the text, else when posted.
+    const MON = 'January|February|March|April|May|June|July|August|September|October|November|December';
+    const whenOf = m => {
+      if (m.actionRequiredByDateTime) return { date: m.actionRequiredByDateTime, kind: 'act' };
+      const txt = clean(m.body?.content || '').slice(0, 2500);
+      const mm = txt.match(new RegExp(`(?:early|mid|late|beginning of|end of)?\\s*(${MON})\\s+(\\d{4})`, 'i'));
+      if (mm) { const d = new Date(`${mm[1]} 15, ${mm[2]} 12:00 UTC`); if (!isNaN(d)) return { date: d.toISOString(), kind: 'roll', text: mm[0].trim() }; }
+      return { date: m.startDateTime, kind: 'post' };
+    };
+    changes.items = msgs
+      .filter(m => m.category === 'planForChange' || m.isMajorChange || (m.tags || []).some(x => /Retirement|New feature|User impact/i.test(x)))
+      .map(m => {
+        const w = whenOf(m);
+        const svc = m.services || [];
+        const apps = [...new Set(svc.flatMap(n => svcToApps[lc(n)] || []))];
+        return { id: m.id, title: clean(m.title).replace(/^\(?(Updated|Update)\)?\s*[:\-–]?\s*/i, ''), services: svc, apps,
+          labels: [...new Set([...(m.isMajorChange ? ['Big change'] : []), ...(m.tags || []).map(x => TAGS[x]).filter(Boolean)])],
+          when: w.date, whenKind: w.kind, whenText: w.text || null, actBy: m.actionRequiredByDateTime || null,
+          posted: m.startDateTime, updated: m.lastModifiedDateTime, summary: firstWords(m.body?.content) };
+      })
+      .sort((a, b) => new Date(a.when) - new Date(b.when));
+    console.log('Coming soon: ' + changes.items.length + ' changes');
+  } catch (e) {
+    if (/Graph 40[13]/.test(e.message)) { changes.needsPermission = true; console.warn('Coming soon: needs the ServiceMessage.Read.All permission (admin consent).'); }
+    else console.warn('Coming soon check failed:', e.message.slice(0, 300));
+  }
+  await writeFile(SITE + '/changes.json', JSON.stringify(changes));
+}
 const out = { sample: false, checked: now.toISOString(), services, knownIssues };
 await writeFile(OUT, JSON.stringify(out, null, 2));
 console.log('Wrote', OUT, Object.entries(services).map(([k, v]) => `${k}:${v.status}`).join(' '));
 
 // ---- History (last 30 days, worst status per app per day) and change events. Saved in data/ and committed. ----
-const NAMES = { 'cp-teams': 'Copilot in Teams', 'cp-outlook': 'Copilot in Outlook', 'cp-office': 'Copilot in Word, Excel and PowerPoint', 'cp-files': 'Copilot in SharePoint and OneDrive', 'cp-studio': 'Copilot Studio', 'cp-power': 'Copilot in Power Platform', 'cp-security': 'Security Copilot', 'cp-dynamics': 'Copilot in Dynamics 365', 'cp-github': 'GitHub Copilot', 'dev-git': 'GitHub repos and pull requests', 'dev-actions': 'GitHub Actions', 'dev-codespaces': 'GitHub Codespaces', 'dev-pages': 'GitHub Pages', 'dev-packages': 'GitHub Packages', 'dev-npm': 'npm', 'dev-ado-boards': 'Azure Boards', 'dev-ado-repos': 'Azure Repos', 'dev-ado-pipelines': 'Azure Pipelines', 'dev-ado-artifacts': 'Azure Artifacts', teams: 'Teams', outlook: 'Outlook and email', files: 'SharePoint and OneDrive', office: 'Word, Excel and PowerPoint', copilot: 'Microsoft 365 Copilot', signin: 'Signing in', 'pp-apps': 'Power Apps', 'pp-automate': 'Power Automate', 'pp-dataverse': 'Dataverse', 'pp-pages': 'Power Pages', 'pp-admin': 'Power Platform admin', powerbi: 'Power BI', intune: 'Devices', azure: 'Azure' };
+const NAMES = Object.fromEntries(IWDX.IWD.APPS.map(a => [a.id, a.name]));
 const WORD = { ok: 'is working again', warn: 'is having problems', bad: 'is down' };
 const readJson = async (f, d) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return d; } };
 await mkdir('data', { recursive: true });
@@ -301,7 +418,7 @@ await writeFile(SITE + '/history.json', JSON.stringify(hist));
 
 // ---- RSS feed of status changes ----
 const x = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const items = events.slice(0, 30).map(e => `<item><title>${x(e.name + ' ' + WORD[e.to])}</title><link>https://isworkdown.com/status/</link><guid isPermaLink="false">${x(e.app + '-' + e.t)}</guid><pubDate>${new Date(e.t).toUTCString()}</pubDate><description>${x(e.to === 'ok' ? 'Microsoft has closed the incident. It should work normally now.' : (e.title || 'Microsoft has an open incident for this app.') + ' See plain-English advice at https://isworkdown.com/status/')}</description></item>`).join('\n');
+const items = events.slice(0, 30).map(e => `<item><title>${x(e.name + ' ' + WORD[e.to])}</title><link>https://isworkdown.com/status/</link><guid isPermaLink="false">${x(e.app + '-' + e.t)}</guid><pubDate>${new Date(e.t).toUTCString()}</pubDate><description>${x(e.to === 'ok' ? 'The incident is closed. It should work normally now.' : (e.title || 'Microsoft has an open incident for this app.') + ' See plain-English advice at https://isworkdown.com/status/')}</description></item>`).join('\n');
 await writeFile(SITE + '/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>Is Work Down? Microsoft 365 and Azure status changes</title><link>https://isworkdown.com/</link><description>A new item each time a Microsoft 365 app or Azure starts having problems, goes down, or works again. Checked every 10 minutes.</description><language>en</language><lastBuildDate>${now.toUTCString()}</lastBuildDate>
 ${items}
@@ -324,7 +441,7 @@ await writeFile(SITE + '/uptime.json', JSON.stringify({ since: Object.keys(check
 // ---- One feed per app ----
 await mkdir(SITE + '/feeds', { recursive: true });
 for (const k of Object.keys(services)) {
-  const mine = events.filter(e => e.app === k).slice(0, 20).map(e => `<item><title>${x(e.name + ' ' + WORD[e.to])}</title><link>https://isworkdown.com/status/</link><guid isPermaLink="false">${x(e.app + '-' + e.t)}</guid><pubDate>${new Date(e.t).toUTCString()}</pubDate><description>${x(e.to === 'ok' ? 'Microsoft has closed the incident. It should work normally now.' : (e.title || 'There is an open incident for this app.'))}</description></item>`).join('\n');
+  const mine = events.filter(e => e.app === k).slice(0, 20).map(e => `<item><title>${x(e.name + ' ' + WORD[e.to])}</title><link>https://isworkdown.com/status/</link><guid isPermaLink="false">${x(e.app + '-' + e.t)}</guid><pubDate>${new Date(e.t).toUTCString()}</pubDate><description>${x(e.to === 'ok' ? 'The incident is closed. It should work normally now.' : (e.title || 'There is an open incident for this app.'))}</description></item>`).join('\n');
   await writeFile(`${SITE}/feeds/${k}.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Is Work Down? ${x(NAMES[k] || k)} status changes</title><link>https://isworkdown.com/status/</link><description>A new item when ${x(NAMES[k] || k)} starts having problems or works again.</description><language>en</language><lastBuildDate>${now.toUTCString()}</lastBuildDate>\n${mine}\n</channel></rss>\n`);
 }
 console.log('History days:', Object.keys(hist.days).length, '· events:', events.length);

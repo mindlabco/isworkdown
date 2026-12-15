@@ -54,7 +54,7 @@ footer p{margin:0 0 8px;max-width:80ch}footer a{color:inherit}.tm{font-size:12px
 <body>
 <header><div class="wrap">
   <a class="brand" href="../"><span class="grad">Is Work Down?</span></a>
-  <nav class="nav" aria-label="Site"><a href="../check/">Is it just me?</a><a href="../alerts/" aria-current="page">Alerts</a><a href="../words/">What words mean</a><a href="../embed/">Embed</a></nav>
+  <nav class="nav" aria-label="Site"><a href="../check/">Is it just me?</a><a href="../changes/">Coming soon</a><a href="../alerts/" aria-current="page">Alerts</a><a href="../words/">What words mean</a><a href="../embed/">Embed</a></nav>
   <button id="themeBtn" aria-pressed="true">Light mode</button>
   <a class="btn primary" href="../status/">Check status</a>
 </div></header>
@@ -67,7 +67,7 @@ footer p{margin:0 0 8px;max-width:80ch}footer a{color:inherit}.tm{font-size:12px
 <div class="panel"><span class="tag">Just one app</span><h2>Only the app you care about</h2><p class="muted" style="margin-bottom:12px">Every app has its own feed. Pick one, then use its address in the steps below.</p>
 <select id="appSel" style="width:100%;min-height:48px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px"></select>
 <div class="row"><code id="feed1">https://isworkdown.com/feeds/teams.xml</code><button class="primary" data-copy="feed1">Copy</button></div></div>
-<div class="panel"><span class="tag">Microsoft Teams</span><h2>Post changes to a Teams chat or channel</h2><ol class="steps">
+<div class="panel"><span class="tag">Microsoft Teams</span><h2>Post changes to a Teams chat or channel</h2><p><a class="primary" style="display:inline-block;padding:10px 16px;border-radius:99px;text-decoration:none;margin-bottom:10px" href="../teams-alerts/">Use the step-by-step builder (with a tidy card)</a></p><h2 style="font-size:18px">Or the quick way</h2><ol class="steps">
 <li>Go to <b>make.powerautomate.com</b> and choose <b>Create</b>, then <b>Automated cloud flow</b>.</li>
 <li>Pick the trigger <b>When a feed item is published</b> (RSS). Paste the feed address above.</li>
 <li>Add the action <b>Post message in a chat or channel</b> (Microsoft Teams). Choose where it goes.</li>
@@ -82,10 +82,10 @@ footer p{margin:0 0 8px;max-width:80ch}footer a{color:inherit}.tm{font-size:12px
 <script src="../apps.js"></script>
 
 <footer><div class="wrap">
-  <p><b class="grad">Is Work Down?</b> checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
+  <p><b class="grad">Is Work Down?</b> checks the official status pages every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
   <p>Official pages: <a href="https://status.cloud.microsoft">status.cloud.microsoft</a> · <a href="https://azure.status.microsoft">azure.status.microsoft</a> · <a href="https://github.com/mindlabco/isworkdown">Source code</a> · <a href="../privacy/">Privacy</a></p>
   <p>Made by Paras Dodhia. More free tools at <a href="https://priceitkit.com">Price It Kit</a>. Read more on <a href="https://blog.dodhia.co">The Signal</a>.</p>
-  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
+  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Zoom, Slack, Google Workspace, Salesforce, AWS, Jira and Confluence are trademarks of their owners. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
 </div></footer>
 <script>
 {
