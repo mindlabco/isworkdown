@@ -10,11 +10,11 @@ const OUT = process.argv[2] || 'site/status.json';
 const MAP = {
   teams:   ['Microsoft Teams'],
   outlook: ['Exchange Online', 'Outlook.com'],
-  files:   ['SharePoint Online', 'OneDrive for Business'],
-  office:  ['Microsoft 365 apps', 'Office for the web', 'Microsoft 365 suite'],
-  copilot: ['Microsoft Copilot (Microsoft 365)', 'Microsoft 365 Copilot'],
+  files:   ['SharePoint Online', 'OneDrive for Business', 'Microsoft OneDrive'],
+  office:  ['Microsoft 365 apps', 'Office for the web', 'Microsoft 365 for the web', 'Microsoft 365 suite'],
+  copilot: ['Microsoft Copilot (Microsoft 365)', 'Microsoft 365 Copilot', 'Microsoft 365 Copilot Chat'],
   signin:  ['Microsoft Entra', 'Microsoft Entra ID', 'Azure Active Directory', 'Identity Service'],
-  power:   ['Power Apps', 'Power Apps in Microsoft 365', 'Power Automate', 'Microsoft Power Automate in Microsoft 365', 'Power Platform'],
+  power:   ['Power Apps', 'Power Apps in Microsoft 365', 'Power Automate', 'Microsoft Power Automate', 'Microsoft Power Automate in Microsoft 365', 'Power Platform', 'Microsoft Dataverse', 'Microsoft Copilot (Power Platform)'],
   powerbi: ['Power BI'],
   intune:  ['Microsoft Intune'],
 };
@@ -93,6 +93,8 @@ try {
   issues = (await graph(t, 'https://graph.microsoft.com/v1.0/admin/serviceAnnouncement/issues')).filter(i => !i.isResolved);
 }
 
+console.log('Microsoft says:', overview.map(o => `${o.service}=${o.status}`).join(' | '));
+console.log('Open incidents:', issues.filter(i => i.classification === 'incident').map(i => `${i.service}: ${i.id} ${i.status} ${i.title}`).join(' || ') || 'none');
 const known = new Set(Object.values(MAP).flat().map(lc));
 const unmatched = overview.map(o => o.service).filter(s => !known.has(lc(s)));
 if (unmatched.length) console.log('Service names not on the page (fine to ignore):', unmatched.join(', '));
