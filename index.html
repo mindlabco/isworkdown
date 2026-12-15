@@ -246,9 +246,9 @@ fetch('status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Prom
  const txt=lvl==='g'?'Right now: '+(mine?'all your apps are':'everything is')+' working':'Right now: '+n+(mine?' of your apps':(n==1?' app':' apps'))+(n==1?' has':' have')+' problems ('+[...bad,...warn].map(a=>a.name).slice(0,3).join(', ')+(n>3?'…':'')+')';
  $('now').querySelector('i').style.background=col;$('now').querySelector('span').textContent=txt+(d.sample?' (sample)':'');
  $('pole').setAttribute('aria-label','Traffic light: '+txt);
-const ki=(d.knownIssues||[]).filter(i=>!mine||i.apps.some(a=>mine.includes(a))).slice(0,3);
+const kAll=(d.knownIssues||[]).filter(i=>!mine||i.apps.some(a=>mine.includes(a)));const kOpen=kAll.filter(i=>i.state==='open'),kFixed=kAll.filter(i=>i.state!=='open').sort((a,b)=>new Date(b.since)-new Date(a.since));const ki=[...kOpen.slice(0,3),...kFixed].slice(0,Math.max(5,Math.min(kOpen.length,3)+2));const kMore=kAll.length-ki.length;
  const nm=id=>(APPS.find(a=>a.id===id)||{name:id}).name;
- $('knlist').innerHTML=ki.length?ki.map(i=>'<div class="row"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><b>'+esc(i.apps.map(nm).join(', '))+'</b><span class="t">'+esc(i.title)+'</span></div>').join(''):'Nothing reported in the last 7 days. Check here before you message IT.';
+ $('knlist').innerHTML=ki.length?ki.map(i=>'<div class="row"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><b>'+esc(i.apps.map(nm).join(', '))+'</b><span class="t">'+esc(i.title)+'</span></div>').join('')+(kMore>0?'<div class="muted" style="font-size:14px;margin-top:6px">+ '+kMore+' more on the status board</div>':''):'Nothing reported in the last 7 days. Check here before you message IT.';
  drawDash();
 }).catch(()=>{$('now').querySelector('span').textContent='Tap "Check status now" for the latest';window.IWD_SETTLE('g');drawDash()});
 }
