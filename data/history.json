@@ -36,7 +36,14 @@
    "dev-ado-boards": "ok",
    "dev-ado-repos": "ok",
    "dev-ado-pipelines": "ok",
-   "dev-ado-artifacts": "ok"
+   "dev-ado-artifacts": "ok",
+   "zoom": "ok",
+   "jira": "ok",
+   "confluence": "ok",
+   "slack": "ok",
+   "gworkspace": "ok",
+   "salesforce": "ok",
+   "aws": "ok"
   }
  }
 }
