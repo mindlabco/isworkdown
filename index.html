@@ -88,6 +88,16 @@ header button,header .btn{min-height:44px;padding:0 16px}
 
 
 <style>
+.kn{padding-top:0;padding-bottom:28px}
+.kn .box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 20px;display:grid;gap:8px}
+.kn h2{font-size:19px;margin:0}
+.kn .row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:15px}
+.kn .pill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px}.kn .open{background:var(--orsoft);color:var(--or)}.kn .fixed{background:var(--grsoft);color:var(--gr)}
+.kn .t{color:var(--soft)}
+</style>
+<section class="wrap kn" aria-labelledby="knh"><div class="box"><h2 id="knh">Known issues this week</h2><div id="knlist" class="muted">Checking…</div><a href="status/" style="font-size:15px;color:var(--soft)">See all on the status board</a></div></section>
+
+<style>
 .dash{padding-top:0}
 .dhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
 .dhead h2{margin:0}
@@ -236,6 +246,9 @@ fetch('status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Prom
  const txt=lvl==='g'?'Right now: '+(mine?'all your apps are':'everything is')+' working':'Right now: '+n+(mine?' of your apps':(n==1?' app':' apps'))+(n==1?' has':' have')+' problems ('+[...bad,...warn].map(a=>a.name).slice(0,3).join(', ')+(n>3?'…':'')+')';
  $('now').querySelector('i').style.background=col;$('now').querySelector('span').textContent=txt+(d.sample?' (sample)':'');
  $('pole').setAttribute('aria-label','Traffic light: '+txt);
+const ki=(d.knownIssues||[]).filter(i=>!mine||i.apps.some(a=>mine.includes(a))).slice(0,3);
+ const nm=id=>(APPS.find(a=>a.id===id)||{name:id}).name;
+ $('knlist').innerHTML=ki.length?ki.map(i=>'<div class="row"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><b>'+esc(i.apps.map(nm).join(', '))+'</b><span class="t">'+esc(i.title)+'</span></div>').join(''):'Nothing reported in the last 7 days. Check here before you message IT.';
  drawDash();
 }).catch(()=>{$('now').querySelector('span').textContent='Tap "Check status now" for the latest';window.IWD_SETTLE('g');drawDash()});
 }

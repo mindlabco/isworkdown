@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -52,3 +53,12 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Tell Paras if the check failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create check-failed --repo "$GITHUB_REPOSITORY" --color E5484D --force >/dev/null 2>&1 || true
+          gh issue list --repo "$GITHUB_REPOSITORY" --label check-failed --state open --json number --jq 'length' | grep -q '^0$' && \
+          gh issue create --repo "$GITHUB_REPOSITORY" --label check-failed --title "Is Work Down? check failed" \
+            --body "The 10-minute status check failed at $(date -u). The site keeps showing the last good data and a 'may be out of date' note until the next good run. Run log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true

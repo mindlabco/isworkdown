@@ -173,6 +173,9 @@ page('alerts','Alerts',
 <div class="opt">
 <div class="panel"><span class="tag">Easiest</span><h2>The feed address</h2><p class="muted" style="margin-bottom:12px">Paste this into any feed reader, or use it in the steps below.</p>
 <div class="row"><code id="feed">https://isworkdown.com/feed.xml</code><button class="primary" data-copy="feed">Copy</button></div></div>
+<div class="panel"><span class="tag">Just one app</span><h2>Only the app you care about</h2><p class="muted" style="margin-bottom:12px">Every app has its own feed. Pick one, then use its address in the steps below.</p>
+<select id="appSel" style="width:100%;min-height:48px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px"></select>
+<div class="row"><code id="feed1">https://isworkdown.com/feeds/teams.xml</code><button class="primary" data-copy="feed1">Copy</button></div></div>
 <div class="panel"><span class="tag">Microsoft Teams</span><h2>Post changes to a Teams chat or channel</h2><ol class="steps">
 <li>Go to <b>make.powerautomate.com</b> and choose <b>Create</b>, then <b>Automated cloud flow</b>.</li>
 <li>Pick the trigger <b>When a feed item is published</b> (RSS). Paste the feed address above.</li>
@@ -185,7 +188,9 @@ page('alerts','Alerts',
 <div class="panel"><span class="tag">No setup</span><h2>Keep the status tab open</h2><p class="muted">The status page checks again by itself. Its browser tab title and icon change colour, so you can see a problem without opening it.</p></div>
 </div>
 </main>
-''')
+<script src="../apps.js"></script>
+''',
+'''const s=document.getElementById('appSel');const A=window.IWD.APPS;s.innerHTML=window.IWD.GROUPS.map(gr=>'<optgroup label="'+gr.name+'">'+A.filter(a=>a.group===gr.id).map(a=>'<option value="'+a.id+'">'+window.IWD.esc(a.name)+'</option>').join('')+'</optgroup>').join('');s.addEventListener('change',()=>{document.getElementById('feed1').textContent='https://isworkdown.com/feeds/'+s.value+'.xml'});''')
 
 # ---------- EMBED ----------
 page('embed','Embed',

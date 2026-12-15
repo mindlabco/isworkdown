@@ -187,7 +187,23 @@ try {
 
 
 const now = new Date();
-const out = { sample: false, checked: now.toISOString(), services };
+// ---- Known issues this week: real incidents (open or fixed) in the last 7 days, for the note under the lights ----
+let recent = [];
+const weekAgo = new Date(Date.now() - 7 * 864e5);
+try {
+  recent = await graph(t, `https://graph.microsoft.com/v1.0/admin/serviceAnnouncement/issues?$filter=startDateTime ge ${weekAgo.toISOString()}`);
+} catch {
+  try { recent = (await graph(t, 'https://graph.microsoft.com/v1.0/admin/serviceAnnouncement/issues')).filter(i => new Date(i.startDateTime) >= weekAgo); } catch { recent = []; }
+}
+const svcToApps = {};
+for (const [id, names] of Object.entries(MAP)) for (const n of names) (svcToApps[lc(n)] ||= []).push(id);
+const knownIssues = recent
+  .filter(i => i.classification === 'incident' && svcToApps[lc(i.service)])
+  .map(i => ({ id: i.id, apps: svcToApps[lc(i.service)], title: clean(i.title), state: i.isResolved ? 'fixed' : 'open',
+    since: i.startDateTime, fixed: i.isResolved ? (i.endDateTime || i.lastModifiedDateTime) : null }))
+  .sort((a, b) => (a.state === b.state ? new Date(b.since) - new Date(a.since) : a.state === 'open' ? -1 : 1))
+  .slice(0, 10);
+const out = { sample: false, checked: now.toISOString(), services, knownIssues };
 await writeFile(OUT, JSON.stringify(out, null, 2));
 console.log('Wrote', OUT, Object.entries(services).map(([k, v]) => `${k}:${v.status}`).join(' '));
 
@@ -222,4 +238,24 @@ await writeFile(SITE + '/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${items}
 </channel></rss>
 `);
+// ---- Uptime over 30 days: share of 10-minute checks with no problem, per app ----
+const checks = await readJson('data/checks.json', { days: {} });
+const cd = checks.days[day] || {};
+for (const [k, v] of Object.entries(services)) { const c = cd[k] || [0, 0]; c[0]++; if (v.status !== 'ok') c[1]++; cd[k] = c; }
+checks.days[day] = cd;
+checks.days = Object.fromEntries(Object.entries(checks.days).sort().slice(-30));
+await writeFile('data/checks.json', JSON.stringify(checks));
+const uptime = {};
+for (const k of Object.keys(services)) {
+  let tot = 0, bad = 0;
+  for (const d of Object.values(checks.days)) if (d[k]) { tot += d[k][0]; bad += d[k][1]; }
+  uptime[k] = tot ? Math.round((1 - bad / tot) * 1000) / 10 : null;
+}
+await writeFile(SITE + '/uptime.json', JSON.stringify({ since: Object.keys(checks.days)[0], uptime }));
+// ---- One feed per app ----
+await mkdir(SITE + '/feeds', { recursive: true });
+for (const k of Object.keys(services)) {
+  const mine = events.filter(e => e.app === k).slice(0, 20).map(e => `<item><title>${x(e.name + ' ' + WORD[e.to])}</title><link>https://isworkdown.com/status/</link><guid isPermaLink="false">${x(e.app + '-' + e.t)}</guid><pubDate>${new Date(e.t).toUTCString()}</pubDate><description>${x(e.to === 'ok' ? 'Microsoft has closed the incident. It should work normally now.' : (e.title || 'There is an open incident for this app.'))}</description></item>`).join('\n');
+  await writeFile(`${SITE}/feeds/${k}.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Is Work Down? ${x(NAMES[k] || k)} status changes</title><link>https://isworkdown.com/status/</link><description>A new item when ${x(NAMES[k] || k)} starts having problems or works again.</description><language>en</language><lastBuildDate>${now.toUTCString()}</lastBuildDate>\n${mine}\n</channel></rss>\n`);
+}
 console.log('History days:', Object.keys(hist.days).length, '· events:', events.length);

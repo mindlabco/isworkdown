@@ -46,6 +46,7 @@ header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   <button id="themeBtn" aria-pressed="true">Light mode</button>
   <button id="pickBtn" aria-expanded="false" aria-controls="picker">Pick my apps</button>
 </div></header>
+<div id="stale"><div class="wrap"><b>This may be out of date.</b> <span id="staletxt"></span></div></div>
 <div id="sample"><div class="wrap"><b>Sample data.</b> This is a preview of how it looks. Live Microsoft data starts once setup is done.</div></div>
 
 <style>
@@ -124,6 +125,19 @@ details p{margin:6px 0 0;white-space:pre-line}
 .copy{border:0;color:#1b1208;background:linear-gradient(180deg,#ffa265,#f5813a);justify-self:start}
 </style>
 <style>
+.known{padding-bottom:22px}
+.known .box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.known h2{font-size:20px;margin-bottom:4px}
+.known .sub2{color:var(--soft);font-size:15px;margin-bottom:10px}
+.ki{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ki .pill{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px}
+.ki .pill.open{background:var(--warnbg);color:var(--warn)}.ki .pill.fixed{background:var(--okbg);color:var(--ok)}
+.ki b{font-weight:600}.ki .t{color:var(--soft);font-size:15px}.ki .when{font-size:13px;color:var(--soft);text-align:right}
+@media(max-width:600px){.ki{grid-template-columns:auto minmax(0,1fr)}.ki .when{grid-column:2;text-align:left}}
+#stale{display:none;background:var(--warnbg);padding:10px 0;font-size:15px}
+</style>
+<section class="wrap known" aria-labelledby="kih"><div class="box"><h2 id="kih">Known issues this week</h2><p class="sub2" id="kisub">Check here before you message IT.</p><div id="kilist"></div></div></section>
+<style>
 .tools{position:sticky;top:73px;z-index:4;background:var(--bg);padding:14px 0 12px;border-top:1px solid var(--line);display:grid;gap:10px}
 .tools .row1{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #q{flex:1 1 260px;min-height:48px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
@@ -177,7 +191,7 @@ let mine=window.IWD.getMine();
 const F={q:'',tab:mine?'mine':'all',prob:false};
 try{const f=JSON.parse(localStorage.getItem('iwd-filter'));if(f&&f.tab&&(f.tab!=='mine'||mine))F.tab=f.tab;if(f)F.prob=!!f.prob}catch(e){}
 function saveF(){try{localStorage.setItem('iwd-filter',JSON.stringify({tab:F.tab,prob:F.prob}))}catch(e){}}
-let data=null,lastOk=null,hist=null,firstDraw=true;
+let data=null,lastOk=null,hist=null,firstDraw=true,up=null;
 
 function ago(t){if(!t)return'';const m=Math.round((Date.now()-new Date(t))/60000);
  if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);
@@ -189,7 +203,7 @@ function histHtml(a){
  const days=Object.keys(hist.days).sort().slice(-30),n=days.filter(d=>(hist.days[d][a.id]||'ok')!=='ok').length;
  const pad=30-days.length;
  const cells=Array(pad).fill('<i></i>').join('')+days.map(d=>{const v=hist.days[d][a.id]||'ok';return '<i class="'+v+'" title="'+esc(d+': '+WORD[v])+'"></i>'}).join('');
- return '<div class="hist" role="img" aria-label="'+esc(a.name+': problems on '+n+' of the last '+days.length+' days')+'"><div class="lbl"><span>Last 30 days</span><span>'+(n?'Problems on '+n+(n==1?' day':' days'):'No problems')+'</span></div><div class="bars'+(firstDraw?' grow':'')+'">'+cells+'</div></div>'}
+ return '<div class="hist" role="img" aria-label="'+esc(a.name+': problems on '+n+' of the last '+days.length+' days')+'"><div class="lbl"><span>Last 30 days'+(up&&up.uptime&&up.uptime[a.id]!=null?' · <b>'+up.uptime[a.id]+'%</b> working':'')+'</span><span>'+(n?'Problems on '+n+(n==1?' day':' days'):'No problems')+'</span></div><div class="bars'+(firstDraw?' grow':'')+'">'+cells+'</div></div>'}
 function help(a,k){
  const head=k==='ok'?'Microsoft says '+a.name+' is working, so the problem is probably on your side. Try these, one at a time:':'Microsoft already knows about this, so you don\'t need to report it. Only tell IT if it\'s stopping urgent work.';
  const steps=k==='ok'?'<ol>'+a.fix.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':'<ol><li>Follow the "What to do" tip above.</li><li>Don\'t reinstall or keep restarting. It won\'t help.</li><li>Come back to this page later. It goes green when it\'s fixed.</li></ol>';
@@ -232,8 +246,19 @@ $('q').addEventListener('input',()=>{F.q=$('q').value;drawSections()});
 $('probOnly').checked=F.prob;$('probOnly').addEventListener('change',()=>{F.prob=$('probOnly').checked;saveF();drawSections()});
 $('sections').addEventListener('click',e=>{if(e.target.id==='clearF'){F.q='';$('q').value='';F.prob=false;$('probOnly').checked=false;F.tab=mine?'mine':'all';saveF();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('q').focus()}});
+function day(t){return new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
+function drawKnown(){
+ const all=(data&&data.knownIssues)||[];
+ const scope=mine?all.filter(i=>i.apps.some(a=>mine.includes(a))):all;
+ const name=id=>(APPS.find(a=>a.id===id)||{name:id}).name;
+ const open=scope.filter(i=>i.state==='open').length;
+ $('kisub').textContent=scope.length?(open?open+' open now':'None open now')+' · '+(scope.length-open)+' fixed in the last 7 days'+(mine?' (your apps)':''):'Nothing reported for '+(mine?'your apps':'these apps')+' in the last 7 days.';
+ $('kilist').innerHTML=scope.map(i=>'<div class="ki"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><span><b>'+esc(i.apps.map(name).join(', '))+'</b><br><span class="t">'+esc(i.title)+'</span></span><span class="when">'+(i.state==='open'?'Since '+esc(day(i.since)):'Fixed '+esc(day(i.fixed||i.since)))+'</span></div>').join('');
+}
+function drawStale(){const m=(Date.now()-new Date(data.checked))/60000;const on=!data.sample&&m>30;$('stale').style.display=on?'block':'none';if(on)$('staletxt').textContent='The last check was '+ago(data.checked)+'. Microsoft\'s own page: status.cloud.microsoft'}
 function render(){
  if(!data)return;
+ drawKnown();drawStale();
  const open=[...document.querySelectorAll('details.help[open]')].map(d=>d.dataset.id);
  const st=id=>(data.services||{})[id]||{status:'ok'};
  const scope=mine?mine.map(id=>APPS.find(a=>a.id===id)).filter(Boolean):APPS;
@@ -277,8 +302,9 @@ function syncTheme(){const d=document.documentElement.dataset.theme!=='light';$(
 try{const t=localStorage.getItem('iwd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 $('themeBtn').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('iwd-theme',t)}catch(e){}syncTheme()});
 syncTheme();
+async function loadUp(){try{const r=await fetch('../uptime.json?t='+Date.now(),{cache:'no-store'});if(r.ok){up=await r.json();render()}}catch(e){}}
 async function loadHist(){try{const r=await fetch('../history.json?t='+Date.now(),{cache:'no-store'});if(r.ok){hist=await r.json();render()}}catch(e){}}
-load();loadHist();setInterval(load,5*60000);setInterval(loadHist,30*60000);setInterval(tick,30000);
+load();loadHist();loadUp();setInterval(load,5*60000);setInterval(loadHist,30*60000);setInterval(tick,30000);
 }
 </script>
 </body>

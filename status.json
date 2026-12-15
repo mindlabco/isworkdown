@@ -9,14 +9,54 @@
       "title": "TM000000 - Users may experience delays when joining meetings (sample)",
       "detail": "Sample text. When live, this shows Microsoft's own description of the issue."
     },
-    "outlook": {"status": "ok"},
-    "files": {"status": "ok"},
-    "office": {"status": "ok"},
-    "copilot": {"status": "ok"},
-    "signin": {"status": "ok"},
-    "power": {"status": "ok"},
-    "powerbi": {"status": "ok"},
-    "intune": {"status": "ok"},
-    "azure": {"status": "ok"}
-  }
+    "outlook": {
+      "status": "ok"
+    },
+    "files": {
+      "status": "ok"
+    },
+    "office": {
+      "status": "ok"
+    },
+    "copilot": {
+      "status": "ok"
+    },
+    "signin": {
+      "status": "ok"
+    },
+    "power": {
+      "status": "ok"
+    },
+    "powerbi": {
+      "status": "ok"
+    },
+    "intune": {
+      "status": "ok"
+    },
+    "azure": {
+      "status": "ok"
+    }
+  },
+  "knownIssues": [
+    {
+      "id": "TM000000",
+      "apps": [
+        "teams"
+      ],
+      "title": "Users may experience delays when joining meetings (sample)",
+      "state": "open",
+      "since": "2026-12-14T23:45:00Z",
+      "fixed": null
+    },
+    {
+      "id": "EX000000",
+      "apps": [
+        "outlook"
+      ],
+      "title": "Some users may not receive email from external senders (sample)",
+      "state": "fixed",
+      "since": "2026-12-11T14:00:00Z",
+      "fixed": "2026-12-11T19:30:00Z"
+    }
+  ]
 }
