@@ -246,9 +246,16 @@ fetch('status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Prom
  const txt=lvl==='g'?'Right now: '+(mine?'all your apps are':'everything is')+' working':'Right now: '+n+(mine?' of your apps':(n==1?' app':' apps'))+(n==1?' has':' have')+' problems ('+[...bad,...warn].map(a=>a.name).slice(0,3).join(', ')+(n>3?'…':'')+')';
  $('now').querySelector('i').style.background=col;$('now').querySelector('span').textContent=txt+(d.sample?' (sample)':'');
  $('pole').setAttribute('aria-label','Traffic light: '+txt);
-const kAll=(d.knownIssues||[]).filter(i=>!mine||i.apps.some(a=>mine.includes(a)));const kOpen=kAll.filter(i=>i.state==='open'),seenApp={},kFixed=kAll.filter(i=>i.state!=='open').sort((a,b)=>((b.level==='bad')-(a.level==='bad'))||(new Date(b.since)-new Date(a.since))).filter(i=>{const k=i.apps[0];if(seenApp[k])return false;seenApp[k]=1;return true});const ki=[...kOpen.slice(0,3),...kFixed.slice(0,3)];const kMore=kAll.length-ki.length;
- const nm=id=>(APPS.find(a=>a.id===id)||{name:id}).name;
- $('knlist').innerHTML=ki.length?ki.map(i=>'<div class="row"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><b>'+esc(i.apps.map(nm).join(', '))+'</b><span class="t">'+esc(i.title)+'</span></div>').join('')+(kMore>0?'<div class="muted" style="font-size:14px;margin-top:6px">+ '+kMore+' more on the status board</div>':''):'Nothing reported in the last 7 days. Check here before you message IT.';
+const nm=id=>(APPS.find(a=>a.id===id)||{name:id}).name;
+ window.IWD_KN=function(showAll){
+ const all=d.knownIssues||[];const useMine=mine&&!showAll;
+ const kAll=all.filter(i=>!useMine||i.apps.some(a=>mine.includes(a)));const hidden=all.length-kAll.length;
+ const kOpen=kAll.filter(i=>i.state==='open'),seenApp={},kFixed=kAll.filter(i=>i.state!=='open').sort((a,b)=>((b.level==='bad')-(a.level==='bad'))||(new Date(b.since)-new Date(a.since))).filter(i=>{const k=i.apps[0];if(seenApp[k])return false;seenApp[k]=1;return true});const ki=[...kOpen.slice(0,3),...kFixed.slice(0,3)];const kMore=kAll.length-ki.length;
+ const btn='style="font:inherit;font-size:14px;font-weight:600;color:var(--accent,#ff8a3d);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline"';
+ const scope=mine?(useMine?'<div class="muted" style="font-size:14px;margin:0 0 8px">Showing <b>your apps</b> only'+(hidden>0?' · '+hidden+' more in other apps · ':' · ')+'<button type="button" '+btn+' onclick="IWD_KN(true)">Show all</button></div>':'<div class="muted" style="font-size:14px;margin:0 0 8px">Showing <b>all apps</b> · <button type="button" '+btn+' onclick="IWD_KN(false)">Just my apps</button></div>'):'';
+ $('knlist').innerHTML=scope+(ki.length?ki.map(i=>'<div class="row"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><b>'+esc(i.apps.map(nm).join(', '))+'</b><span class="t">'+esc(i.title)+'</span></div>').join('')+(kMore>0?'<div class="muted" style="font-size:14px;margin-top:6px">+ '+kMore+' more on the status board</div>':''):(useMine?'Nothing reported for your apps in the last 7 days.':'Nothing reported in the last 7 days. Check here before you message IT.'));
+ };
+ window.IWD_KN(false);
  drawDash();
 }).catch(()=>{$('now').querySelector('span').textContent='Tap "Check status now" for the latest';window.IWD_SETTLE('g');drawDash()});
 }
