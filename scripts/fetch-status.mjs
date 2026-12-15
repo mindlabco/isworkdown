@@ -107,7 +107,7 @@ function parseAzureText(text) {
     if (!since && dateLine) { const [mo, da, yr] = dateLine.trim().split('/'); since = new Date(Date.UTC(+yr, mo - 1, +da, 12)); }
     if (!since || !title) return;
     const big = /outage|multiple regions|unable to access|widespread/i.test(title + ' ' + body.slice(0, 600));
-    out.set(id, { id: 'azure-' + id, apps: ['azure'], title: 'Azure: ' + title, state: mitigated || fixed ? 'fixed' : 'open',
+    out.set(id, { id: 'azure-' + id, apps: ['azure'], title, state: mitigated || fixed ? 'fixed' : 'open',
       since: since.toISOString(), fixed: fixed ? fixed.toISOString() : null, level: big ? 'bad' : 'warn' });
   });
   return [...out.values()];
@@ -250,7 +250,7 @@ const knownIssues = recent
   ;
 const azPast = (await azureHistory()).filter(i => new Date(i.fixed || i.since) >= weekAgo || new Date(i.since) >= weekAgo);
 console.log('Azure history (last 7 days):', azPast.map(i => i.id + ' ' + i.since).join(', ') || 'none');
-if (services.azure && services.azure.status !== 'ok') knownIssues.push({ id: 'azure-live', apps: ['azure'], title: 'Azure: ' + (services.azure.title || 'problem reported'), state: 'open', since: services.azure.since || now.toISOString(), fixed: null, level: services.azure.status });
+if (services.azure && services.azure.status !== 'ok') knownIssues.push({ id: 'azure-live', apps: ['azure'], title: services.azure.title || 'Problem reported', state: 'open', since: services.azure.since || now.toISOString(), fixed: null, level: services.azure.status });
 knownIssues.push(...azPast);
 knownIssues.sort((a, b) => (a.state === b.state ? new Date(b.since) - new Date(a.since) : a.state === 'open' ? -1 : 1));
 knownIssues.splice(12);
