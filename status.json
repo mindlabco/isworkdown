@@ -1,0 +1,22 @@
+{
+  "sample": true,
+  "checked": "2026-12-15T00:30:00Z",
+  "services": {
+    "teams": {
+      "status": "warn",
+      "since": "2026-12-14T23:45:00Z",
+      "updated": "2026-12-15T00:20:00Z",
+      "title": "TM000000 - Users may experience delays when joining meetings (sample)",
+      "detail": "Sample text. When live, this shows Microsoft's own description of the issue."
+    },
+    "outlook": {"status": "ok"},
+    "files": {"status": "ok"},
+    "office": {"status": "ok"},
+    "copilot": {"status": "ok"},
+    "signin": {"status": "ok"},
+    "power": {"status": "ok"},
+    "powerbi": {"status": "ok"},
+    "intune": {"status": "ok"},
+    "azure": {"status": "ok"}
+  }
+}

@@ -1,0 +1,28 @@
+# Is Work Down?
+
+A calm, one-glance status page for Microsoft 365 and Azure. It shows a big traffic light per work app, what the status means in plain words, and what to do.
+
+Everything runs in the cloud for free: GitHub Actions checks Microsoft every 10 minutes, and GitHub Pages hosts the site at isworkdown.com.
+
+## Files
+- `index.html`: the page
+- `status.json`: sample data for previews (the live one is made by the job)
+- `scripts/fetch-status.mjs`: gets live status from Microsoft Graph and the Azure status feed
+- `.github/workflows/update.yml`: runs the check every 10 minutes and publishes the site
+- `CNAME`: the domain name
+
+## How it signs in to Microsoft
+No passwords or client secrets are stored. The Entra app registration "Is Work Down" (Graph permission ServiceHealth.Read.All, application) has a federated credential that trusts only this repo's `github-pages` environment:
+- Issuer: `https://token.actions.githubusercontent.com`
+- Subject: `repo:mindlabco/isworkdown:environment:github-pages`
+- Audience: `api://AzureADTokenExchange`
+
+The tenant ID and the app's client ID are stored as repo **variables** (`TENANT_ID`, `CLIENT_ID`). They aren't secret. Until they're set, the site shows sample data.
+
+## Hosting
+GitHub Pages (source: GitHub Actions) with the custom domain isworkdown.com. GoDaddy DNS has four A records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a CNAME record for `www` pointing to `mindlabco.github.io`.
+
+## Notes
+- Nothing expires: there's no secret to renew.
+- M365 health comes from your tenant's view of Microsoft service health. That's the same as everyone else's for most incidents, but some issues only hit certain tenants or regions.
+- To change the plain-English wording, edit the `APPS` list near the bottom of `index.html`.
