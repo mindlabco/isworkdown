@@ -81,6 +81,43 @@ async function azure() {
   }
 }
 
+// Azure: incidents Microsoft has written up on its public history page (open or fixed). Read as text, so a page redesign doesn't break it.
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const utc = (hm, d) => { const x = new Date(`${d} ${hm} UTC`); return isNaN(x) ? null : x; };
+async function azureHistory() {
+  try {
+    const r = await fetch('https://azure.status.microsoft/en-us/status/history/');
+    if (!r.ok) throw new Error(r.status);
+    const html = await r.text();
+    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<\/(h[1-6]|p|div|li|tr|section|article)>|<br\s*\/?>/gi, '\n')
+      .split('\n').map(clean).filter(Boolean).join('\n');
+    const re = /Tracking ID[:\s]*([A-Z0-9]{3,5}-[A-Z0-9]{2,5})/g;
+    const hits = [...text.matchAll(re)];
+    const seen = new Map();
+    hits.forEach((m, i) => {
+      const id = m[1];
+      if (seen.has(id)) return;
+      const lineStart = text.lastIndexOf('\n', m.index) + 1;
+      const nxt = hits.slice(i + 1).find(h => h[1] !== id);
+      const section = text.slice(lineStart, nxt ? text.lastIndexOf('\n', nxt.index) : lineStart + 4000);
+      let title = text.slice(lineStart, text.indexOf('\n', m.index) > -1 ? text.indexOf('\n', m.index) : undefined)
+        .replace(/\(?\s*Tracking ID[:\s]*[A-Z0-9-]+\s*\)?/, '')
+        .replace(/^(Preliminary |Final )?Post Incident Review \(PIR\)\s*[–—-]\s*/i, '').replace(/\s*[–—-]\s*$/, '').replace(/^Azure\s+/i, '').trim();
+      const D = `(\\d{1,2} (?:${MONTHS}) \\d{4})`;
+      const between = section.match(new RegExp(`Between (\\d{1,2}:\\d{2}) UTC(?: on ${D})?(?: and (\\d{1,2}:\\d{2}) UTC(?: on ${D})?)?`));
+      let since = null, fixed = null;
+      if (between && (between[2] || between[4])) { since = utc(between[1], between[2] || between[4]); if (between[3]) fixed = utc(between[3], between[4] || between[2]); }
+      if (!since) { const d = section.match(new RegExp(`(\\d{1,2} (?:${MONTHS}) \\d{4})|((?:${MONTHS}) \\d{1,2},? \\d{4})`)); if (d) since = new Date((d[1] || d[2]) + ' 12:00 UTC'); }
+      if (!since || isNaN(since) || !title) return;
+      const big = /outage|multiple regions|unable to access|widespread/i.test(title + ' ' + section.slice(0, 600));
+      seen.set(id, { id: 'azure-' + id, apps: ['azure'], title: 'Azure: ' + title, state: 'fixed', since: since.toISOString(),
+        fixed: fixed && !isNaN(fixed) ? fixed.toISOString() : null, level: big ? 'bad' : 'warn' });
+    });
+    return [...seen.values()];
+  } catch (e) { console.warn('Azure history check failed:', e.message); return []; }
+}
+
 if (!TENANT_ID || !CLIENT_ID) {
   console.log('TENANT_ID / CLIENT_ID not set yet. Publishing sample data.');
   await writeFile(OUT, await readFile('status.json'));
@@ -201,8 +238,13 @@ const knownIssues = recent
   .filter(i => i.classification === 'incident' && svcToApps[lc(i.service)])
   .map(i => ({ id: i.id, apps: svcToApps[lc(i.service)], title: clean(i.title), state: i.isResolved ? 'fixed' : 'open',
     since: i.startDateTime, fixed: i.isResolved ? (i.endDateTime || i.lastModifiedDateTime) : null }))
-  .sort((a, b) => (a.state === b.state ? new Date(b.since) - new Date(a.since) : a.state === 'open' ? -1 : 1))
-  .slice(0, 10);
+  ;
+const azPast = (await azureHistory()).filter(i => new Date(i.fixed || i.since) >= weekAgo || new Date(i.since) >= weekAgo);
+console.log('Azure history (last 7 days):', azPast.map(i => i.id + ' ' + i.since).join(', ') || 'none');
+if (services.azure && services.azure.status !== 'ok') knownIssues.push({ id: 'azure-live', apps: ['azure'], title: 'Azure: ' + (services.azure.title || 'problem reported'), state: 'open', since: services.azure.since || now.toISOString(), fixed: null });
+knownIssues.push(...azPast.map(({ level, ...i }) => i));
+knownIssues.sort((a, b) => (a.state === b.state ? new Date(b.since) - new Date(a.since) : a.state === 'open' ? -1 : 1));
+knownIssues.splice(12);
 const out = { sample: false, checked: now.toISOString(), services, knownIssues };
 await writeFile(OUT, JSON.stringify(out, null, 2));
 console.log('Wrote', OUT, Object.entries(services).map(([k, v]) => `${k}:${v.status}`).join(' '));
@@ -217,6 +259,16 @@ const hist = await readJson('data/history.json', { days: {} });
 const today = hist.days[day] || {};
 for (const [k, v] of Object.entries(services)) if (!today[k] || rank[v.status] > rank[today[k]]) today[k] = v.status;
 hist.days[day] = today;
+const tday = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(d);
+for (const i of (await azureHistory())) {
+  const a = new Date(i.since), b = new Date(i.fixed || i.since);
+  if (Date.now() - a > 31 * 864e5) continue;
+  for (let d = new Date(a); d <= b || tday(d) === tday(b); d = new Date(d.getTime() + 864e5)) {
+    const k = tday(d); hist.days[k] ||= {};
+    if (!hist.days[k].azure || rank[i.level] > rank[hist.days[k].azure]) hist.days[k].azure = i.level;
+    if (tday(d) === tday(b)) break;
+  }
+}
 hist.days = Object.fromEntries(Object.entries(hist.days).sort().slice(-30));
 const last = await readJson('data/last.json', {});
 const events = await readJson('data/events.json', []);
