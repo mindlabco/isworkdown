@@ -1,0 +1,26 @@
+[
+ {
+  "t": "2026-12-15T01:11:52.414Z",
+  "app": "copilot",
+  "name": "Microsoft 365 Copilot",
+  "from": "ok",
+  "to": "warn",
+  "title": "CW1591177 - Users may be unable to generate images using Copilot Chat"
+ },
+ {
+  "t": "2026-12-15T01:11:52.414Z",
+  "app": "office",
+  "name": "Word, Excel and PowerPoint",
+  "from": "ok",
+  "to": "warn",
+  "title": "MO1588495 - Users may periodically be asked to sign-in whenever Microsoft Office apps are restarted"
+ },
+ {
+  "t": "2026-12-15T01:11:52.414Z",
+  "app": "files",
+  "name": "SharePoint and OneDrive",
+  "from": "ok",
+  "to": "warn",
+  "title": "SP1585383 - Users may be unable to render content editor webpart with custom JavaScript in Classic SharePoint Online sites"
+ }
+]
