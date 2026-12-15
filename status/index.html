@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Status · Is Work Down?</title>
 <meta name="claude:search" content="A calm, simple status board that answers one question: are Microsoft 365 or Azure services down right now? Each work app gets a big traffic light (working, having problems, down) with a plain-English line on what it means and what to do, plus self-help steps and a ready-to-copy message for IT when an app gives trouble. Like a Downdetector or service health page, built to be easy for people with ADHD.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://*.clarity.ms https://c.bing.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.clarity.ms https://scripts.clarity.ms; font-src 'self'; connect-src 'self' https://*.clarity.ms https://c.bing.com; frame-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" id="fav" href="data:,">
 <link rel="stylesheet" href="../anim.css">
@@ -27,6 +27,7 @@ button:hover{box-shadow:0 8px 20px -12px rgba(20,22,30,.35);transform:translateY
 .grad{background:linear-gradient(90deg,#ff8a3d,#f6a35c 45%,#3cc47d);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="../clarity.js" defer></script>
 </head>
 <body>
 
