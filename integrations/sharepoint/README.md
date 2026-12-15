@@ -20,3 +20,13 @@ Modern SharePoint pages don't allow custom scripts, so the status goes in with t
 Tip: put it in a narrow right-hand column with `layout=badge` for a one-line light, or a full-width section with `layout=grid` for many apps.
 
 Staff browsers must be able to reach isworkdown.com. If your firewall blocks new domains, ask IT to allow it.
+
+## Option 2: the Is Work Down web part (.sppkg)
+
+Download [isworkdown-status.sppkg](https://isworkdown.com/downloads/isworkdown-status.sppkg).
+
+1. A SharePoint admin uploads it to the tenant **App Catalog** and clicks **Deploy** (tick "Make this solution available to all sites").
+2. On any page: **Edit > + > Is Work Down status**.
+3. In the web part settings, choose the apps, the layout, and whether to show "Known issues this week" and the "what to do" tips.
+
+It reads the public status from isworkdown.com every 5 minutes. No sign-in, no data sent. If your tenant has a strict content security policy, allow `https://isworkdown.com`.
