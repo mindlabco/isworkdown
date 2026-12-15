@@ -6,32 +6,37 @@
 <title>Is Work Down?</title>
 <meta name="claude:search" content="A calm, simple status board that answers one question: are Microsoft 365 or Azure services down right now? Each work app gets a big traffic light (working, having problems, down) with a plain-English line on what it means and what to do, plus self-help steps and a ready-to-copy message for IT when an app gives trouble. Like a Downdetector or service health page, built to be easy for people with ADHD.">
 <link rel="icon" id="fav" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#1f2327);--ink:light-dark(#111417,#f1f3f5);--soft:light-dark(#4a535c,#a9b2bb);--line:light-dark(#b9c2ca,#30363c);--ok:light-dark(#127a3e,#3ccf74);--warn:light-dark(#9a5b00,#ffb020);--bad:#e8251a;--okbg:light-dark(#d8f0e1,#173322);--warnbg:light-dark(#fbe9c8,#3a2c10);--badbg:light-dark(#fbd6d3,#401614)}
+/* Same brand as priceitkit.com: charcoal, orange #FF7A1A, green #3DDC84, Inter. Dark by default; light only when the visitor picks it. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('fonts/inter-var.woff2') format('woff2')}
+:root{color-scheme:dark;--bg:light-dark(#fafafb,#111318);--panel:light-dark(#ffffff,#1b1e26);--card:light-dark(#f6f6f8,#191c23);--ink:light-dark(#17191f,#eceef2);--soft:light-dark(#5d6372,#a8afbe);--line:light-dark(#e7e8ed,#2a2e3a);
+ --or:#ff8a3d;--gr:#3cc47d;--ok:light-dark(#176a40,#3cc47d);--warn:light-dark(#9a4512,#ff8a3d);--bad:#e5484d;--okbg:light-dark(#ebf9f1,#16291e);--warnbg:light-dark(#fff3ea,#2e2219);--badbg:light-dark(#fdeeee,#2d1919)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 16px}
-button:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.025em;font-weight:600}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+button{font:600 16px Inter,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:8px 16px;transition:box-shadow .2s,transform .15s}
+button:hover{box-shadow:0 8px 20px -12px rgba(20,22,30,.35);transform:translateY(-1px)}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px;border-radius:6px}
+.grad{background:linear-gradient(90deg,#ff8a3d,#f6a35c 45%,#3cc47d);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{padding:18px 0;border-bottom:1px solid var(--line)}
+header{padding:14px 0;border-bottom:1px solid var(--line);background:light-dark(rgba(255,255,255,.86),rgba(17,19,24,.92));position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
 header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-family:"Inter Tight";font-weight:700;font-size:20px;margin-right:auto}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.02em;margin-right:auto}
 .checked{color:var(--soft);font-size:15px}
 #sample{display:none;background:var(--warnbg);color:var(--ink);font-size:15px;padding:10px 0}
 </style>
 <header><div class="wrap">
-  <div class="brand">Is Work Down?</div>
+  <div class="brand"><span class="grad">Is Work Down?</span></div>
   <span class="checked" id="checked">Checking…</span>
+  <button id="themeBtn" aria-pressed="true">Light mode</button>
   <button id="pickBtn" aria-expanded="false" aria-controls="picker">Pick my apps</button>
 </div></header>
 <div id="sample"><div class="wrap"><b>Sample data.</b> This is a preview of how it looks. Live Microsoft data starts once setup is done.</div></div>
@@ -41,7 +46,7 @@ header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #picker.open{display:block}
 #picker p{margin:0 0 10px;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{border-radius:99px}.chip[aria-pressed=true]{background:var(--okbg);color:var(--ok);border-color:var(--gr)}
 </style>
 <section id="picker" aria-label="Pick my apps"><div class="wrap">
   <p>Tap the apps you use. We'll hide the rest. Tap again to bring one back.</p>
@@ -49,24 +54,32 @@ header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </div></section>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;align-items:center;padding:44px 0 36px}
-.light{aspect-ratio:1;max-width:300px;width:100%;border-radius:50%;display:grid;place-items:center;margin:auto;transition:background .4s,box-shadow .4s}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;align-items:center;padding-block:44px 36px}
+.light{aspect-ratio:1;max-width:280px;width:100%;border-radius:50%;display:grid;place-items:center;margin:auto;transition:background .4s,box-shadow .4s}
 .light svg{width:44%;height:44%}
-.s-ok .light{background:var(--ok);box-shadow:0 0 0 18px var(--okbg)}
-.s-warn .light{background:var(--warn);box-shadow:0 0 0 18px var(--warnbg)}
+.s-ok .light{background:linear-gradient(180deg,#6ee0a2,#3cc47d);box-shadow:0 0 0 18px var(--okbg)}
+.s-warn .light{background:linear-gradient(180deg,#ffa265,#f5813a);box-shadow:0 0 0 18px var(--warnbg)}
 .s-bad .light{background:var(--bad);box-shadow:0 0 0 18px var(--badbg)}
-.hero h1{font-size:clamp(34px,5.5vw,52px)}
-.hero .sub{font-size:19px;margin:14px 0 0;max-width:60ch}
+.hero h1{font-size:clamp(34px,5.4vw,56px);letter-spacing:-.035em;text-wrap:balance}
+.hero .sub{font-size:clamp(17px,1.8vw,20px);color:var(--soft);margin:16px 0 0;max-width:56ch;text-wrap:pretty}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--soft);box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--gr)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:0;list-style:none;font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--soft)}
+.checks li{display:flex;align-items:center;gap:6px}
+.checks li::before{content:"";width:14px;height:8px;border:solid var(--gr);border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+@media(max-width:700px){.checks{justify-content:center}}
 .tips{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
-.tips li{background:var(--panel);border-radius:10px;padding:10px 14px;border-left:4px solid var(--soft)}
-@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center;padding-top:28px}.light{max-width:180px}.tips{text-align:left}}
+.tips li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center;padding-block-start:28px}.light{max-width:180px}.tips{text-align:left}}
 </style>
 <section class="wrap hero" id="hero" aria-live="polite">
   <div class="light" id="light"></div>
   <div>
+    <span class="eyebrow"><i aria-hidden="true"></i>Live Microsoft 365 and Azure status</span>
     <h1 id="headline">Checking Microsoft…</h1>
     <p class="sub" id="sub"></p>
     <ul class="tips" id="tips"></ul>
+    <ul class="checks"><li>Free</li><li>No sign-in</li><li>Checks every 10 minutes</li><li>Plain English</li></ul>
   </div>
 </section>
 
@@ -75,17 +88,17 @@ header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bar h2{font-size:24px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--soft);font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;padding-bottom:40px}
-.card{background:var(--panel);border-radius:14px;padding:18px;display:grid;gap:10px;border:2px solid transparent}
-.card.warn{border-color:var(--warn)}.card.bad{border-color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;display:grid;gap:10px;align-content:start;box-shadow:0 1px 2px rgba(20,22,30,.04),0 24px 60px -30px rgba(20,22,30,.18)}
+.card.warn{border:2px solid var(--or);background:var(--warnbg)}.card.bad{border:2px solid var(--bad);background:var(--badbg)}
 .top{display:flex;align-items:center;gap:12px}
 .dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
 .dot svg{width:20px;height:20px}
-.ok .dot{background:var(--ok)}.warn .dot{background:var(--warn);color:#1a1200}.bad .dot{background:var(--bad)}
+.ok .dot{background:var(--gr);color:#0b2a18}.warn .dot{background:var(--or);color:#1b1208}.bad .dot{background:var(--bad)}
 .card h3{font-size:21px}
 .word{font-size:14px;font-weight:600;color:var(--soft)}
 .ok .word{color:var(--ok)}.warn .word{color:var(--warn)}.bad .word{color:var(--bad)}
 .what{margin:0}
-.todo{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0}
+.todo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0}
 .todo b{display:block;font-size:14px;color:var(--soft);font-weight:600}
 .since{font-size:14px;color:var(--soft);margin:0}
 details{font-size:15px;color:var(--soft)}
@@ -96,10 +109,10 @@ details p{margin:6px 0 0;white-space:pre-line}
 .help summary{font-weight:600;min-height:44px;display:flex;align-items:center}
 .help p{white-space:normal;color:var(--soft)}
 .help ol{margin:8px 0;padding-left:22px;display:grid;gap:6px}
-.it{display:grid;gap:8px;background:var(--bg);border-radius:10px;padding:12px;margin-top:8px}
+.it{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .it b{font-size:14px}
-.it textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;resize:vertical}
-.it textarea:focus-visible{outline:3px solid var(--warn)}
+.it textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;width:100%;resize:vertical}
+.copy{border:0;color:#1b1208;background:linear-gradient(180deg,#ffa265,#f5813a);justify-self:start}
 </style>
 <main class="wrap">
   <div class="bar"><h2 id="listTitle">Your apps</h2>
@@ -110,13 +123,13 @@ details p{margin:6px 0 0;white-space:pre-line}
 <style>
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--soft);font-size:14px}
 footer p{margin:0 0 8px;max-width:80ch}
-footer a{color:inherit}
+footer a{color:inherit}.tm{font-size:12px;opacity:.8}
 </style>
 <footer><div class="wrap">
-  <p>Checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
-  <p>Official pages: <a href="https://status.cloud.microsoft">status.cloud.microsoft</a> · <a href="https://azure.status.microsoft">azure.status.microsoft</a></p>
-  <p>Not made by or connected to Microsoft. Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies.</p>
-  <p>A free tool by <a href="https://dodhia.co">Paras Dodhia</a> · Mindlab Systems</p>
+  <p><b class="grad">Is Work Down?</b> checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
+  <p>Official pages: <a href="https://status.cloud.microsoft">status.cloud.microsoft</a> · <a href="https://azure.status.microsoft">azure.status.microsoft</a> · <a href="https://github.com/mindlabco/isworkdown">Source code</a></p>
+  <p>Made by Paras Dodhia. More free tools at <a href="https://priceitkit.com">Price It Kit</a>. Read more on <a href="https://blog.dodhia.co">The Signal</a>.</p>
+  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
 </div></footer>
 
 <script>
@@ -206,8 +219,8 @@ function render(){
    +help(a,k)+'</article>'}).join('')||'<p>No apps picked. Tap "Pick my apps" to choose some.</p>';
  open.forEach(id=>{const d=document.querySelector('details.help[data-id="'+id+'"]');if(d)d.open=true});
  document.title=(level==='ok'?'All working':h)+' · Is Work Down?';
- const col={ok:'%2322b35e',warn:'%23ffb020',bad:'%23e8251a'}[level];
- $('fav').href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="'+col+'"/></svg>';
+ const col={ok:'%233DDC84',warn:'%23FF7A1A',bad:'%23e5484d'}[level];
+ $('fav').href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="%23111318"/><circle cx="16" cy="16" r="9" fill="'+col+'"/></svg>';
  $('sample').style.display=data.sample?'block':'none';
  tick();
 }
@@ -227,6 +240,10 @@ async function load(){
 $('grid').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=$('msg-'+b.dataset.id);
  try{await navigator.clipboard.writeText(t.value);b.textContent='Copied'}catch(err){t.select();b.textContent='Press Ctrl+C (or Cmd+C) to copy'}
  setTimeout(()=>b.textContent='Copy message',2500)});
+function syncTheme(){const d=document.documentElement.dataset.theme!=='light';$('themeBtn').setAttribute('aria-pressed',d);$('themeBtn').textContent=d?'Light mode':'Dark mode'}
+try{const t=localStorage.getItem('iwd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('themeBtn').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('iwd-theme',t)}catch(e){}syncTheme()});
+syncTheme();
 chips();load();setInterval(load,5*60000);setInterval(tick,30000);
 }
 </script>
