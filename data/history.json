@@ -1,5 +1,8 @@
 {
  "days": {
+  "2026-12-13": {
+   "azure": "bad"
+  },
   "2026-12-14": {
    "teams": "ok",
    "outlook": "ok",
@@ -14,7 +17,7 @@
    "pp-pages": "ok",
    "pp-admin": "ok",
    "intune": "ok",
-   "azure": "ok",
+   "azure": "warn",
    "cp-teams": "ok",
    "cp-outlook": "ok",
    "cp-office": "ok",
