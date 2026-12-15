@@ -153,5 +153,34 @@ window.IWD = (function () {
     return { redraw: draw, focus: () => q.focus() };
   }
   const PICKER_CSS = '.pk-row{display:flex;gap:10px;flex-wrap:wrap}.pk-q{flex:1 1 260px;min-height:48px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}.pk-hint{color:var(--soft);font-size:15px;margin:10px 0}.pk-g{margin-top:14px}.pk-g h3{font-size:15px;font-weight:600;color:var(--soft);margin:0 0 8px;display:flex;align-items:center;gap:10px;letter-spacing:0}.pk-all{min-height:32px;padding:0 10px;font-size:13px;border-radius:99px}.pk-chips{display:flex;flex-wrap:wrap;gap:8px}.pk-chip{border-radius:99px;min-height:44px}.pk-chip b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:var(--gr);color:#0b2a18;font-size:12px;margin-right:6px}.pk-chip[aria-pressed=true]{background:light-dark(#ebf9f1,#16291e);border-color:var(--gr)}';
-  return { APPS, GROUPS, getMine, setMine, matches, picker, esc, PICKER_CSS };
+
+  // Live outage clock: any element with data-since="ISO time" shows how long the problem has lasted, updated every second.
+  function dur(ms) {
+    if (!(ms > 0)) return '0m';
+    const t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+    if (d) return d + 'd ' + h + 'h ' + m + 'm';
+    if (h) return h + 'h ' + String(m).padStart(2, '0') + 'm ' + String(sec).padStart(2, '0') + 's';
+    return m + 'm ' + String(sec).padStart(2, '0') + 's';
+  }
+  function tick() {
+    document.querySelectorAll('[data-since]').forEach(el => {
+      const t = new Date(el.dataset.since);
+      if (isNaN(t)) return;
+      const txt = (el.dataset.label || '') + dur(Date.now() - t);
+      if (el.textContent !== txt) el.textContent = txt;
+    });
+  }
+  function clockHtml(since, k) {
+    if (!since || isNaN(new Date(since))) return '';
+    const label = k === 'bad' ? 'Down for ' : 'Problems for ';
+    const when = new Date(since).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    return '<span class="iwd-clock ' + k + '" title="Started ' + esc(when) + '" role="timer" aria-live="off"><span aria-hidden="true">⏱ </span><span data-since="' + esc(since) + '" data-label="' + label + '">' + label + dur(Date.now() - new Date(since)) + '</span></span>';
+  }
+  if (typeof document !== 'undefined') {
+    setInterval(tick, 1000);
+    const cs = document.createElement('style');
+    cs.textContent = '.iwd-clock{display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;padding:3px 10px;border-radius:99px;white-space:nowrap;background:light-dark(#fff1e6,#2a1d12);color:light-dark(#a24a00,#ffb27a)}.iwd-clock.bad{background:light-dark(#fde8e8,#2d1517);color:light-dark(#b42318,#ff9a9e)}@media (prefers-reduced-motion:reduce){.iwd-clock{transition:none}}';
+    (document.head || document.documentElement).appendChild(cs);
+  }
+  return { APPS, GROUPS, getMine, setMine, matches, picker, esc, PICKER_CSS, dur, clockHtml };
 })();

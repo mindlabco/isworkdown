@@ -212,7 +212,7 @@ function help(a,k){
 function itMsg(a,k){return 'Hi IT,\n\nI\'m having a problem with '+a.name+'.\nWhat I was doing: \nWhat happened: \nWhen it started: \n\nMicrosoft\'s status shows '+a.name+' as "'+WORD[k]+'". I\'ve already tried the basic fixes.'}
 function card(a){const x=st(a.id),k=RANK[x.status]!=null?x.status:'ok';
   const line=k==='ok'?a.what:a[k][0];
-  return '<article class="card '+k+(firstDraw?' pop':'')+'" style="animation-delay:'+Math.min(firstDraw?cardN++*45:0,600)+'ms"><div class="top"><div class="dot" aria-hidden="true">'+ICON[k]+'</div><div><h3>'+esc(a.name)+'</h3><div class="word">'+WORD[k]+'</div></div></div>'
+  return '<article class="card '+k+(firstDraw?' pop':'')+'" style="animation-delay:'+Math.min(firstDraw?cardN++*45:0,600)+'ms"><div class="top"><div class="dot" aria-hidden="true">'+ICON[k]+'</div><div><h3>'+esc(a.name)+'</h3><div class="word">'+WORD[k]+'</div>'+(k!=='ok'&&x.since?'<div style="margin-top:6px">'+IWD.clockHtml(x.since,k)+'</div>':'')+'</div></div>'
    +'<p class="what">'+esc(line)+'</p>'+histHtml(a)
    +(k==='ok'?'':'<p class="todo"><b>What to do</b>'+esc(a[k][1])+'</p>'
    +(x.since?'<p class="since">Started '+esc(ago(x.since))+(x.updated?' · Last updated '+esc(ago(x.updated)):'')+'</p>':'')

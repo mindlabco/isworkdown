@@ -106,7 +106,7 @@ header button,header .btn{min-height:44px;padding:0 16px}
 .tile{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .2s}
 .tile:hover{transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(20,22,30,.35)}
 .tile .d{grid-row:span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px}
-.tile b{font-size:16px;line-height:1.25}.tile span{font-size:14px;color:var(--soft)}
+.tile b{font-size:16px;line-height:1.25}.tile .tclk{grid-column:1/-1;margin-top:6px}.tile .tclk span{color:inherit;font-size:14px}.tile span{font-size:14px;color:var(--soft)}
 .tile.ok .d{background:var(--gr);color:#0b2a18}.tile.warn{border:2px solid var(--or);background:var(--orsoft)}.tile.warn .d{background:var(--or);color:#1b1208}.tile.bad{border:2px solid #e5484d}.tile.bad .d{background:#e5484d;color:#fff}
 .tile.warn span,.tile.bad span{color:var(--ink)}
 .dempty{background:var(--panel);border:1px dashed var(--line);border-radius:24px;padding:clamp(20px,3vw,32px)}
@@ -229,7 +229,7 @@ function drawDash(){
   return}
  $('dsub').textContent='Your '+mine.length+(mine.length==1?' app':' apps')+', most important first. Problems jump to the top.';
  const list=mine.map(id=>APPS.find(a=>a.id===id)).filter(Boolean).sort((x,y)=>RANK[st(y.id).status]-RANK[st(x.id).status]||mine.indexOf(x.id)-mine.indexOf(y.id));
- $('dbody').innerHTML='<div class="tiles">'+list.map(a=>{const k=st(a.id).status in RANK?st(a.id).status:'ok';return '<a class="tile pop '+k+'" style="animation-delay:'+(list.indexOf(a)*60)+'ms" href="status/"><i class="d" aria-hidden="true">'+SYM[k]+'</i><b>'+esc(a.name)+'</b><span>'+WORD[k]+(k==='ok'?'':' · '+esc(a[k][0]))+'</span></a>'}).join('')+'</div>';
+ $('dbody').innerHTML='<div class="tiles">'+list.map(a=>{const k=st(a.id).status in RANK?st(a.id).status:'ok';return '<a class="tile pop '+k+'" style="animation-delay:'+(list.indexOf(a)*60)+'ms" href="status/"><i class="d" aria-hidden="true">'+SYM[k]+'</i><b>'+esc(a.name)+'</b><span>'+WORD[k]+(k==='ok'?'':' · '+esc(a[k][0]))+'</span>'+(k!=='ok'&&st(a.id).since?'<div class="tclk">'+IWD.clockHtml(st(a.id).since,k)+'</div>':'')+'</a>'}).join('')+'</div>';
 }
 function openPick(){$('dpick').hidden=false;$('dedit').setAttribute('aria-expanded',true);pk.redraw();pk.focus()}
 const pk=IWD.picker($('dpickBody'),()=>drawDash());
@@ -253,7 +253,7 @@ const nm=id=>(APPS.find(a=>a.id===id)||{name:id}).name;
  const kOpen=kAll.filter(i=>i.state==='open'),seenApp={},kFixed=kAll.filter(i=>i.state!=='open').sort((a,b)=>((b.level==='bad')-(a.level==='bad'))||(new Date(b.since)-new Date(a.since))).filter(i=>{const k=i.apps[0];if(seenApp[k])return false;seenApp[k]=1;return true});const ki=[...kOpen.slice(0,3),...kFixed.slice(0,3)];const kMore=kAll.length-ki.length;
  const btn='style="font:inherit;font-size:14px;font-weight:600;color:var(--accent,#ff8a3d);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline"';
  const scope=mine?(useMine?'<div class="muted" style="font-size:14px;margin:0 0 8px">Showing <b>your apps</b> only'+(hidden>0?' · '+hidden+' more in other apps · ':' · ')+'<button type="button" '+btn+' onclick="IWD_KN(true)">Show all</button></div>':'<div class="muted" style="font-size:14px;margin:0 0 8px">Showing <b>all apps</b> · <button type="button" '+btn+' onclick="IWD_KN(false)">Just my apps</button></div>'):'';
- $('knlist').innerHTML=scope+(ki.length?ki.map(i=>'<div class="row"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><b>'+esc(i.apps.map(nm).join(', '))+'</b><span class="t">'+esc(i.title)+'</span></div>').join('')+(kMore>0?'<div class="muted" style="font-size:14px;margin-top:6px">+ '+kMore+' more on the status board</div>':''):(useMine?'Nothing reported for your apps in the last 7 days.':'Nothing reported in the last 7 days. Check here before you message IT.'));
+ $('knlist').innerHTML=scope+(ki.length?ki.map(i=>'<div class="row"><span class="pill '+i.state+'">'+(i.state==='open'?'Open':'Fixed')+'</span><b>'+esc(i.apps.map(nm).join(', '))+'</b><span class="t">'+esc(i.title)+'</span>'+(i.state==='open'?' '+IWD.clockHtml(i.since,i.level==='bad'?'bad':'warn'):'')+'</div>').join('')+(kMore>0?'<div class="muted" style="font-size:14px;margin-top:6px">+ '+kMore+' more on the status board</div>':''):(useMine?'Nothing reported for your apps in the last 7 days.':'Nothing reported in the last 7 days. Check here before you message IT.'));
  };
  window.IWD_KN(false);
  drawDash();

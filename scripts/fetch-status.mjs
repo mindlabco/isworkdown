@@ -285,6 +285,14 @@ for (const [k, v] of Object.entries(services)) {
   const before = last[k] || 'ok';
   if (before !== v.status) events.unshift({ t: now.toISOString(), app: k, name: NAMES[k], from: before, to: v.status, title: v.title || '' });
 }
+const firstSeen = await readJson('data/firstseen.json', {});
+for (const [k, v] of Object.entries(services)) {
+  if (v.status === 'ok') { delete firstSeen[k]; continue; }
+  firstSeen[k] ||= v.since || now.toISOString();
+  v.since ||= firstSeen[k];
+}
+await writeFile('data/firstseen.json', JSON.stringify(firstSeen, null, 1));
+await writeFile(OUT, JSON.stringify(out, null, 2));
 const lastNow = Object.fromEntries(Object.entries(services).map(([k, v]) => [k, v.status]));
 await writeFile('data/history.json', JSON.stringify(hist, null, 1));
 await writeFile('data/last.json', JSON.stringify(lastNow, null, 1));
