@@ -33,8 +33,8 @@ jobs:
           cp index.html CNAME site/
       - name: Get live status from Microsoft
         env:
-          TENANT_ID: ${{ vars.TENANT_ID }}
-          CLIENT_ID: ${{ vars.CLIENT_ID }}
+          TENANT_ID: 5cbcd659-7093-4c28-8d18-a31215e4513f   # Mindlab Systems tenant (not secret)
+          CLIENT_ID: 2bd777ac-7afd-4441-94c8-f5c3ded77841   # "Is Work Down" app registration (not secret)
         run: node scripts/fetch-status.mjs site/status.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

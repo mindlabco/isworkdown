@@ -14,10 +14,10 @@ Everything runs in the cloud for free: GitHub Actions checks Microsoft every 10 
 ## How it signs in to Microsoft
 No passwords or client secrets are stored. The Entra app registration "Is Work Down" (Graph permission ServiceHealth.Read.All, application) has a federated credential that trusts only this repo's `github-pages` environment:
 - Issuer: `https://token.actions.githubusercontent.com`
-- Subject: `repo:mindlabco/isworkdown:environment:github-pages`
+- Subject: `repo:mindlabco@22402912/isworkdown@1497072331:environment:github-pages`
 - Audience: `api://AzureADTokenExchange`
 
-The tenant ID and the app's client ID are stored as repo **variables** (`TENANT_ID`, `CLIENT_ID`). They aren't secret. Until they're set, the site shows sample data.
+The tenant ID and the app's client ID sit in the workflow file. They aren't secret.
 
 ## Hosting
 GitHub Pages (source: GitHub Actions) with the custom domain isworkdown.com. GoDaddy DNS has four A records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a CNAME record for `www` pointing to `mindlabco.github.io`.
