@@ -8,6 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" id="fav" href="data:,">
+<link rel="stylesheet" href="../anim.css">
+<script src="../anim.js"></script>
 <link rel="preload" href="../fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Same brand as priceitkit.com: charcoal, orange #FF7A1A, green #3DDC84, Inter. Dark by default; light only when the visitor picks it. */
@@ -175,7 +177,7 @@ let mine=window.IWD.getMine();
 const F={q:'',tab:mine?'mine':'all',prob:false};
 try{const f=JSON.parse(localStorage.getItem('iwd-filter'));if(f&&f.tab&&(f.tab!=='mine'||mine))F.tab=f.tab;if(f)F.prob=!!f.prob}catch(e){}
 function saveF(){try{localStorage.setItem('iwd-filter',JSON.stringify({tab:F.tab,prob:F.prob}))}catch(e){}}
-let data=null,lastOk=null,hist=null;
+let data=null,lastOk=null,hist=null,firstDraw=true;
 
 function ago(t){if(!t)return'';const m=Math.round((Date.now()-new Date(t))/60000);
  if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);
@@ -187,7 +189,7 @@ function histHtml(a){
  const days=Object.keys(hist.days).sort().slice(-30),n=days.filter(d=>(hist.days[d][a.id]||'ok')!=='ok').length;
  const pad=30-days.length;
  const cells=Array(pad).fill('<i></i>').join('')+days.map(d=>{const v=hist.days[d][a.id]||'ok';return '<i class="'+v+'" title="'+esc(d+': '+WORD[v])+'"></i>'}).join('');
- return '<div class="hist" role="img" aria-label="'+esc(a.name+': problems on '+n+' of the last '+days.length+' days')+'"><div class="lbl"><span>Last 30 days</span><span>'+(n?'Problems on '+n+(n==1?' day':' days'):'No problems')+'</span></div><div class="bars">'+cells+'</div></div>'}
+ return '<div class="hist" role="img" aria-label="'+esc(a.name+': problems on '+n+' of the last '+days.length+' days')+'"><div class="lbl"><span>Last 30 days</span><span>'+(n?'Problems on '+n+(n==1?' day':' days'):'No problems')+'</span></div><div class="bars'+(firstDraw?' grow':'')+'">'+cells+'</div></div>'}
 function help(a,k){
  const head=k==='ok'?'Microsoft says '+a.name+' is working, so the problem is probably on your side. Try these, one at a time:':'Microsoft already knows about this, so you don\'t need to report it. Only tell IT if it\'s stopping urgent work.';
  const steps=k==='ok'?'<ol>'+a.fix.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':'<ol><li>Follow the "What to do" tip above.</li><li>Don\'t reinstall or keep restarting. It won\'t help.</li><li>Come back to this page later. It goes green when it\'s fixed.</li></ol>';
@@ -196,7 +198,7 @@ function help(a,k){
 function itMsg(a,k){return 'Hi IT,\n\nI\'m having a problem with '+a.name+'.\nWhat I was doing: \nWhat happened: \nWhen it started: \n\nMicrosoft\'s status shows '+a.name+' as "'+WORD[k]+'". I\'ve already tried the basic fixes.'}
 function card(a){const x=st(a.id),k=RANK[x.status]!=null?x.status:'ok';
   const line=k==='ok'?a.what:a[k][0];
-  return '<article class="card '+k+'"><div class="top"><div class="dot" aria-hidden="true">'+ICON[k]+'</div><div><h3>'+esc(a.name)+'</h3><div class="word">'+WORD[k]+'</div></div></div>'
+  return '<article class="card '+k+(firstDraw?' pop':'')+'" style="animation-delay:'+Math.min(firstDraw?cardN++*45:0,600)+'ms"><div class="top"><div class="dot" aria-hidden="true">'+ICON[k]+'</div><div><h3>'+esc(a.name)+'</h3><div class="word">'+WORD[k]+'</div></div></div>'
    +'<p class="what">'+esc(line)+'</p>'+histHtml(a)
    +(k==='ok'?'':'<p class="todo"><b>What to do</b>'+esc(a[k][1])+'</p>'
    +(x.since?'<p class="since">Started '+esc(ago(x.since))+(x.updated?' · Last updated '+esc(ago(x.updated)):'')+'</p>':'')
@@ -209,7 +211,9 @@ function drawTabs(){
  if(!T.some(t=>t.id===F.tab))F.tab='all';
  $('tabs').innerHTML=T.map(t=>{const n=probs(t.list);return '<button class="tab" data-tab="'+t.id+'" aria-pressed="'+(F.tab===t.id)+'">'+esc(t.name)+(n?'<span class="n" aria-label="'+n+' with problems">'+n+'</span>':'')+'</button>'}).join('');
 }
+let cardN=0;
 function drawSections(){
+ cardN=0;
  const q=F.q;
  let base=F.tab==='mine'?mine.map(id=>APPS.find(a=>a.id===id)).filter(Boolean):F.tab==='all'?APPS:APPS.filter(a=>a.group===F.tab);
  base=base.filter(a=>window.IWD.matches(a,q)&&(!F.prob||st(a.id).status!=='ok'));
@@ -221,6 +225,7 @@ function drawSections(){
   return '<section class="sec"><h2>'+esc(g.name)+' <small>'+l.length+(l.length==1?' app':' apps')+(n?' · '+n+' with problems':' · all working')+'</small></h2><div class="grid">'+sortL(l).map(card).join('')+'</div></section>'}).join('')}
  if(!base.length)html='<div class="empty">'+(F.prob?'<b>No problems here.</b> Everything in this view is working.':'<b>Nothing matches "'+esc(q)+'".</b> Try another word, like Teams, email, Copilot or build.')+' <button id="clearF" style="margin-left:8px">Show everything</button></div>';
  $('sections').innerHTML=html;
+ if(data)firstDraw=false;
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;F.tab=b.dataset.tab;saveF();drawTabs();drawSections()});
 $('q').addEventListener('input',()=>{F.q=$('q').value;drawSections()});

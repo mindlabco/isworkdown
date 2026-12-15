@@ -1,0 +1,20 @@
+/* Calm motion for Is Work Down?. Everything here is switched off when the visitor's device asks for reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+ .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+ .reveal.in{opacity:1;transform:none}
+ .pop{animation:iwdPop .45s cubic-bezier(.2,.8,.2,1.2) both}
+ @keyframes iwdPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+ .breathe{animation:iwdBreathe 3.2s ease-in-out infinite}
+ @keyframes iwdBreathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+ .s-warn .light,.s-bad .light{animation:iwdGlow 2.6s ease-in-out infinite}
+ .s-ok .light{animation:iwdCalm 5s ease-in-out infinite}
+ @keyframes iwdGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+ @keyframes iwdCalm{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+ .card.warn .dot,.card.bad .dot,.tile.warn .d,.tile.bad .d{position:relative}
+ .card.warn .dot::after,.card.bad .dot::after,.tile.warn .d::after,.tile.bad .d::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid currentColor;color:#ff8a3d;animation:iwdPing 2.4s ease-out infinite}
+ .card.bad .dot::after,.tile.bad .d::after{color:#e5484d}
+ @keyframes iwdPing{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(1.9);opacity:0}}
+ .bars.grow i{transform-origin:bottom;animation:iwdBar .5s ease both}
+ @keyframes iwdBar{from{transform:scaleY(0)}to{transform:none}}
+ .lamp{transition:background .35s,box-shadow .35s}
+}

@@ -9,6 +9,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111318'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%233DDC84'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="anim.css">
+<script src="anim.js"></script>
 <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Same brand as priceitkit.com: charcoal, orange #FF7A1A, green #3DDC84, Inter. Dark by default; light only when the visitor picks it. */
@@ -132,7 +134,7 @@ header button,header .btn{min-height:44px;padding:0 16px}
   </div>
   <div class="body">
     <p>When Teams or Outlook stops working, the first question is simple: <b>is it me, or is it Microsoft?</b></p>
-    <p>Microsoft does publish the answer. But it's spread across admin portals and status pages, in long tables and technical wording. If you have ADHD, or you're just busy and stressed, that's the last thing you want to read.</p>
+    <p>Microsoft does publish the answer. But it's spread across admin portals and status pages, in long tables and technical wording. If you have ADHD or are neurodivergent, or you're just busy and stressed, that's the last thing you want to read.</p>
     <p>So I built one page that answers the question at a glance: green, orange or red for each app, one plain sentence on what it means, and one tip on what to do. No digging, no jargon, no sign-in.</p>
     <p class="sig">— Paras Dodhia</p>
   </div>
@@ -217,7 +219,7 @@ function drawDash(){
   return}
  $('dsub').textContent='Your '+mine.length+(mine.length==1?' app':' apps')+', most important first. Problems jump to the top.';
  const list=mine.map(id=>APPS.find(a=>a.id===id)).filter(Boolean).sort((x,y)=>RANK[st(y.id).status]-RANK[st(x.id).status]||mine.indexOf(x.id)-mine.indexOf(y.id));
- $('dbody').innerHTML='<div class="tiles">'+list.map(a=>{const k=st(a.id).status in RANK?st(a.id).status:'ok';return '<a class="tile '+k+'" href="status/"><i class="d" aria-hidden="true">'+SYM[k]+'</i><b>'+esc(a.name)+'</b><span>'+WORD[k]+(k==='ok'?'':' · '+esc(a[k][0]))+'</span></a>'}).join('')+'</div>';
+ $('dbody').innerHTML='<div class="tiles">'+list.map(a=>{const k=st(a.id).status in RANK?st(a.id).status:'ok';return '<a class="tile pop '+k+'" style="animation-delay:'+(list.indexOf(a)*60)+'ms" href="status/"><i class="d" aria-hidden="true">'+SYM[k]+'</i><b>'+esc(a.name)+'</b><span>'+WORD[k]+(k==='ok'?'':' · '+esc(a[k][0]))+'</span></a>'}).join('')+'</div>';
 }
 function openPick(){$('dpick').hidden=false;$('dedit').setAttribute('aria-expanded',true);pk.redraw();pk.focus()}
 const pk=IWD.picker($('dpickBody'),()=>drawDash());
@@ -228,14 +230,14 @@ fetch('status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Prom
  data=d;const mine=IWD.getMine(),scope=mine?APPS.filter(a=>mine.includes(a.id)):APPS;
  const s=d.services||{},bad=scope.filter(a=>(s[a.id]||{}).status==='bad'),warn=scope.filter(a=>(s[a.id]||{}).status==='warn');
  const lvl=bad.length?'r':warn.length?'y':'g';
- document.querySelector('.lamp.'+lvl).classList.add('on');
+ window.IWD_SETTLE(lvl);
  const col={g:'#3cc47d',y:'#ff8a3d',r:'#e5484d'}[lvl];
  const n=bad.length+warn.length;
  const txt=lvl==='g'?'Right now: '+(mine?'all your apps are':'everything is')+' working':'Right now: '+n+(mine?' of your apps':(n==1?' app':' apps'))+(n==1?' has':' have')+' problems ('+[...bad,...warn].map(a=>a.name).slice(0,3).join(', ')+(n>3?'…':'')+')';
  $('now').querySelector('i').style.background=col;$('now').querySelector('span').textContent=txt+(d.sample?' (sample)':'');
  $('pole').setAttribute('aria-label','Traffic light: '+txt);
  drawDash();
-}).catch(()=>{$('now').querySelector('span').textContent='Tap "Check status now" for the latest';document.querySelector('.lamp.g').classList.add('on');drawDash()});
+}).catch(()=>{$('now').querySelector('span').textContent='Tap "Check status now" for the latest';window.IWD_SETTLE('g');drawDash()});
 }
 </script>
 </body>
