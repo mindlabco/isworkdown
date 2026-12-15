@@ -5,7 +5,9 @@ A calm, one-glance status page for Microsoft 365 and Azure. It shows a big traff
 Everything runs in the cloud for free: GitHub Actions checks Microsoft every 10 minutes, and GitHub Pages hosts the site at isworkdown.com.
 
 ## Files
-- `index.html`: the page
+- `index.html`: the intro page (why it exists, how it works)
+- `status/index.html`: the live status board
+- `fonts/`: Inter, served from the site (same as priceitkit.com)
 - `status.json`: sample data for previews (the live one is made by the job)
 - `scripts/fetch-status.mjs`: gets live status from Microsoft Graph and the Azure status feed
 - `.github/workflows/update.yml`: runs the check every 10 minutes and publishes the site
@@ -25,4 +27,4 @@ GitHub Pages (source: GitHub Actions) with the custom domain isworkdown.com. GoD
 ## Notes
 - Nothing expires: there's no secret to renew.
 - M365 health comes from your tenant's view of Microsoft service health. That's the same as everyone else's for most incidents, but some issues only hit certain tenants or regions.
-- To change the plain-English wording, edit the `APPS` list near the bottom of `index.html`.
+- To change the plain-English wording, edit the `APPS` list near the bottom of `status/index.html`.

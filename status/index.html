@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status · Is Work Down?</title>
+<meta name="claude:search" content="A calm, simple status board that answers one question: are Microsoft 365 or Azure services down right now? Each work app gets a big traffic light (working, having problems, down) with a plain-English line on what it means and what to do, plus self-help steps and a ready-to-copy message for IT when an app gives trouble. Like a Downdetector or service health page, built to be easy for people with ADHD.">
+<link rel="icon" id="fav" href="data:,">
+<link rel="preload" href="../fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same brand as priceitkit.com: charcoal, orange #FF7A1A, green #3DDC84, Inter. Dark by default; light only when the visitor picks it. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('../fonts/inter-var.woff2') format('woff2')}
+:root{color-scheme:dark;--bg:light-dark(#fafafb,#111318);--panel:light-dark(#ffffff,#1b1e26);--card:light-dark(#f6f6f8,#191c23);--ink:light-dark(#17191f,#eceef2);--soft:light-dark(#5d6372,#a8afbe);--line:light-dark(#e7e8ed,#2a2e3a);
+ --or:#ff8a3d;--gr:#3cc47d;--ok:light-dark(#176a40,#3cc47d);--warn:light-dark(#9a4512,#ff8a3d);--bad:#e5484d;--okbg:light-dark(#ebf9f1,#16291e);--warnbg:light-dark(#fff3ea,#2e2219);--badbg:light-dark(#fdeeee,#2d1919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.025em;font-weight:600}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+button{font:600 16px Inter,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:8px 16px;transition:box-shadow .2s,transform .15s}
+button:hover{box-shadow:0 8px 20px -12px rgba(20,22,30,.35);transform:translateY(-1px)}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px;border-radius:6px}
+.grad{background:linear-gradient(90deg,#ff8a3d,#f6a35c 45%,#3cc47d);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:14px 0;border-bottom:1px solid var(--line);background:light-dark(rgba(255,255,255,.86),rgba(17,19,24,.92));position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.02em;margin-right:auto}
+.checked{color:var(--soft);font-size:15px}
+#sample{display:none;background:var(--warnbg);color:var(--ink);font-size:15px;padding:10px 0}
+</style>
+<header><div class="wrap">
+  <a class="brand" href="../"><span class="grad">Is Work Down?</span></a>
+  <span class="checked" id="checked">Checking…</span>
+  <button id="themeBtn" aria-pressed="true">Light mode</button>
+  <button id="pickBtn" aria-expanded="false" aria-controls="picker">Pick my apps</button>
+</div></header>
+<div id="sample"><div class="wrap"><b>Sample data.</b> This is a preview of how it looks. Live Microsoft data starts once setup is done.</div></div>
+
+<style>
+#picker{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:18px 0}
+#picker.open{display:block}
+#picker p{margin:0 0 10px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:99px}.chip[aria-pressed=true]{background:var(--okbg);color:var(--ok);border-color:var(--gr)}
+</style>
+<section id="picker" aria-label="Pick my apps"><div class="wrap">
+  <p>Tap the apps you use. We'll hide the rest. Tap again to bring one back.</p>
+  <div class="chips" id="chips"></div>
+</div></section>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;align-items:center;padding-block:44px 36px}
+.light{aspect-ratio:1;max-width:280px;width:100%;border-radius:50%;display:grid;place-items:center;margin:auto;transition:background .4s,box-shadow .4s}
+.light svg{width:44%;height:44%}
+.s-ok .light{background:linear-gradient(180deg,#6ee0a2,#3cc47d);box-shadow:0 0 0 18px var(--okbg)}
+.s-warn .light{background:linear-gradient(180deg,#ffa265,#f5813a);box-shadow:0 0 0 18px var(--warnbg)}
+.s-bad .light{background:var(--bad);box-shadow:0 0 0 18px var(--badbg)}
+.hero h1{font-size:clamp(34px,5.4vw,56px);letter-spacing:-.035em;text-wrap:balance}
+.hero .sub{font-size:clamp(17px,1.8vw,20px);color:var(--soft);margin:16px 0 0;max-width:56ch;text-wrap:pretty}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--soft);box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--gr)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:0;list-style:none;font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--soft)}
+.checks li{display:flex;align-items:center;gap:6px}
+.checks li::before{content:"";width:14px;height:8px;border:solid var(--gr);border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+@media(max-width:700px){.checks{justify-content:center}}
+.tips{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.tips li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center;padding-block-start:28px}.light{max-width:180px}.tips{text-align:left}}
+</style>
+<section class="wrap hero" id="hero" aria-live="polite">
+  <div class="light" id="light"></div>
+  <div>
+    <span class="eyebrow"><i aria-hidden="true"></i>Live Microsoft 365 and Azure status</span>
+    <h1 id="headline">Checking Microsoft…</h1>
+    <p class="sub" id="sub"></p>
+    <ul class="tips" id="tips"></ul>
+    <ul class="checks"><li>Free</li><li>No sign-in</li><li>Checks every 10 minutes</li><li>Plain English</li></ul>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:22px 0 14px}
+.bar h2{font-size:24px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;padding-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;display:grid;gap:10px;align-content:start;box-shadow:0 1px 2px rgba(20,22,30,.04),0 24px 60px -30px rgba(20,22,30,.18)}
+.card.warn{border:2px solid var(--or);background:var(--warnbg)}.card.bad{border:2px solid var(--bad);background:var(--badbg)}
+.top{display:flex;align-items:center;gap:12px}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.dot svg{width:20px;height:20px}
+.ok .dot{background:var(--gr);color:#0b2a18}.warn .dot{background:var(--or);color:#1b1208}.bad .dot{background:var(--bad)}
+.card h3{font-size:21px}
+.word{font-size:14px;font-weight:600;color:var(--soft)}
+.ok .word{color:var(--ok)}.warn .word{color:var(--warn)}.bad .word{color:var(--bad)}
+.what{margin:0}
+.todo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0}
+.todo b{display:block;font-size:14px;color:var(--soft);font-weight:600}
+.since{font-size:14px;color:var(--soft);margin:0}
+details{font-size:15px;color:var(--soft)}
+summary{cursor:pointer;min-height:32px}
+details p{margin:6px 0 0;white-space:pre-line}
+.ok .what{color:var(--soft)}
+.help{color:var(--ink);font-size:16px;border-top:1px solid var(--line);padding-top:8px}
+.help summary{font-weight:600;min-height:44px;display:flex;align-items:center}
+.help p{white-space:normal;color:var(--soft)}
+.help ol{margin:8px 0;padding-left:22px;display:grid;gap:6px}
+.it{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.it b{font-size:14px}
+.it textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;width:100%;resize:vertical}
+.copy{border:0;color:#1b1208;background:linear-gradient(180deg,#ffa265,#f5813a);justify-self:start}
+</style>
+<main class="wrap">
+  <div class="bar"><h2 id="listTitle">Your apps</h2>
+    <div class="legend"><span>● Working</span><span>▲ Having problems</span><span>✕ Down</span></div></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--soft);font-size:14px}
+footer p{margin:0 0 8px;max-width:80ch}
+footer a{color:inherit}.tm{font-size:12px;opacity:.8}
+</style>
+<footer><div class="wrap">
+  <p><b class="grad">Is Work Down?</b> checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
+  <p>Official pages: <a href="https://status.cloud.microsoft">status.cloud.microsoft</a> · <a href="https://azure.status.microsoft">azure.status.microsoft</a> · <a href="https://github.com/mindlabco/isworkdown">Source code</a></p>
+  <p>Made by Paras Dodhia. More free tools at <a href="https://priceitkit.com">Price It Kit</a>. Read more on <a href="https://blog.dodhia.co">The Signal</a>.</p>
+  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
+</div></footer>
+
+<script>
+{
+const APPS=[
+ {id:'teams',fix:["Quit Teams fully, then open it again.", "Try Teams in your browser at teams.microsoft.com.", "For sound or video problems, check the right headset and camera are picked in Teams settings."],name:'Teams',what:'Chats, calls and meetings',
+  warn:['Teams may be slow, or some features may not work.','If a call drops, rejoin, or dial in by phone. Teams in your browser may work better. Reinstalling won\'t help.'],
+  bad:['Teams isn\'t working for a lot of people.','Use email or a phone call for anything urgent. Let people know your meeting may move.']},
+ {id:'outlook',fix:["Close Outlook and open it again.", "Try Outlook on the web at outlook.office.com.", "Missing an email? Check your Junk folder."],name:'Outlook and email',what:'Sending and getting email, calendar',
+  warn:['Email may arrive late, or Outlook may be slow.','Your email isn\'t lost. It will catch up on its own. Outlook on the web may work better.'],
+  bad:['Email isn\'t working for a lot of people.','Use Teams chat or a phone call for anything urgent. Don\'t send the same email again and again.']},
+ {id:'files',fix:["Click the OneDrive cloud icon and look for a sync error.", "Open the file from the web at office.com instead.", "Pause syncing in OneDrive, then start it again."],name:'SharePoint and OneDrive',what:'Your files, team sites and syncing',
+  warn:['Files may be slow to open, save or sync.','Wait before uploading again. If you\'re editing, save a copy on your computer too.'],
+  bad:['Files can\'t be opened for a lot of people.','Work from copies on your computer. Don\'t delete and re-sync anything.']},
+ {id:'office',fix:["Save your work, then close and reopen the app.", "Try the web version at office.com.", "If apps keep freezing, restart your computer."],name:'Word, Excel and PowerPoint',what:'Office apps, on your computer and the web',
+  warn:['Office apps may be slow, or have trouble saving online.','Use the desktop app if you can, and save often.'],
+  bad:['Office on the web isn\'t working for a lot of people.','Use the desktop apps, and save your work on your computer for now.']},
+ {id:'copilot',fix:["Start a new chat and ask again.", "Try Copilot in your browser at m365.cloud.microsoft.", "Some features need a Copilot licence. Ask IT if you have one."],name:'Copilot',what:'Microsoft 365 Copilot and Copilot Chat',
+  warn:['Copilot may be slow or give errors.','Try again in a few minutes. Your other apps still work.'],
+  bad:['Copilot isn\'t working for a lot of people.','Carry on without it for now. Nothing is lost.']},
+ {id:'signin',fix:["Check Caps Lock, and that you are using your work email.", "Look at your phone for an Authenticator prompt.", "Try signing in from a private browser window."],name:'Signing in',what:'Your work account (Microsoft Entra)',
+  warn:['Some people may have trouble signing in.','Don\'t reset your password. It won\'t help. Wait a few minutes and try again.'],
+  bad:['Signing in is failing for a lot of people. This can break every app.','Stay signed in where you already are. Don\'t sign out or reset your password.']},
+ {id:'power',fix:["Close the app and open it again.", "For a flow, open its run history and look for a failed run.", "Ask the app or flow owner if anything changed."],name:'Power Apps and Power Automate',what:'Business apps and automated flows',
+  warn:['Apps or flows may be slow, or some runs may fail.','Most flows try again by themselves. Check for failed runs once this goes green.'],
+  bad:['Power Apps and flows aren\'t working for a lot of people.','Pause anything urgent that depends on a flow. Re-run failed runs later.']},
+ {id:'powerbi',fix:["Refresh the page.", "Check the report's last refreshed time.", "Can't see any data? You may need access. Ask the report owner."],name:'Power BI',what:'Reports and dashboards',
+  warn:['Reports may load slowly, or data may not refresh.','The numbers you see may be out of date. Check again later.'],
+  bad:['Power BI isn\'t working for a lot of people.','Use an exported copy if you need numbers today.']},
+ {id:'intune',fix:["Restart your device.", "Open Company Portal and select Sync.", "Keep the device on and connected to Wi-Fi for a while."],name:'Devices',what:'Laptop and phone setup (Intune)',
+  warn:['Device setup or updates may be delayed.','Your device still works. Updates will catch up by themselves.'],
+  bad:['Device setup isn\'t working right now.','Hold off setting up new laptops or phones until this goes green.']},
+ {id:'azure',fix:["Try again in a few minutes.", "Check if the broken system is one your company runs in Azure.", "Tell IT which system broke, and when."],name:'Azure',what:'Microsoft\'s cloud, which runs many company systems',
+  warn:['Some cloud services have a problem. Systems your company runs there may be affected.','If an internal app is broken, tell IT that this Azure issue may be the reason.'],
+  bad:['Azure has a big outage. Many company systems may be affected.','If an internal app is broken, tell IT. It\'s most likely this outage.']}
+];
+const ICON={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v9"/><path d="M12 19h.01"/></svg>',
+ bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const WORD={ok:'Working',warn:'Having problems',bad:'Down'};
+const RANK={ok:0,warn:1,bad:2};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mine=null;try{mine=JSON.parse(localStorage.getItem('iwd-mine'))}catch(e){}
+if(!Array.isArray(mine))mine=APPS.map(a=>a.id);
+let data=null,lastOk=null;
+
+function ago(t){if(!t)return'';const m=Math.round((Date.now()-new Date(t))/60000);
+ if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);
+ if(h<24)return h+(h==1?' hour':' hours')+' ago';const d=Math.floor(h/24);return d+(d==1?' day':' days')+' ago'}
+function listNames(a){return a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a.at(-1)}
+
+function help(a,k){
+ const head=k==='ok'?'Microsoft says '+a.name+' is working, so the problem is probably on your side. Try these, one at a time:':'Microsoft already knows about this, so you don\'t need to report it. Only tell IT if it\'s stopping urgent work.';
+ const steps=k==='ok'?'<ol>'+a.fix.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':'<ol><li>Follow the "What to do" tip above.</li><li>Don\'t reinstall or keep restarting. It won\'t help.</li><li>Come back to this page later. It goes green when it\'s fixed.</li></ol>';
+ return '<details class="help" data-id="'+a.id+'"><summary>Having trouble with '+esc(a.name)+'?</summary><p>'+head+'</p>'+steps
+  +'<div class="it"><b>Still stuck? Send this to IT</b><textarea rows="5" id="msg-'+a.id+'">'+esc(itMsg(a,k))+'</textarea><button class="copy" data-id="'+a.id+'">Copy message</button></div></details>'}
+function itMsg(a,k){return 'Hi IT,\n\nI\'m having a problem with '+a.name+'.\nWhat I was doing: \nWhat happened: \nWhen it started: \n\nMicrosoft\'s status shows '+a.name+' as "'+WORD[k]+'". I\'ve already tried the basic fixes.'}
+function render(){
+ if(!data)return;
+ const open=[...document.querySelectorAll('details.help[open]')].map(d=>d.dataset.id);
+ const st=id=>(data.services||{})[id]||{status:'ok'};
+ const shown=APPS.filter(a=>mine.includes(a.id));
+ const sorted=[...shown].sort((x,y)=>RANK[st(y.id).status]-RANK[st(x.id).status]);
+ const bad=shown.filter(a=>st(a.id).status==='bad'),warn=shown.filter(a=>st(a.id).status==='warn');
+ const level=bad.length?'bad':warn.length?'warn':'ok';
+ $('hero').className='wrap hero s-'+level;
+ $('light').innerHTML=ICON[level].replace('stroke="currentColor"','stroke="#fff"');
+ let h,s,tips;
+ if(level==='ok'){h='Nothing is down.';s='All your work apps are running normally. If something is broken, it\'s probably just on your side. Try these:';
+  tips=['Close the app and open it again.','Check your Wi-Fi or VPN.','Try the same thing in your web browser.']}
+ else{const names=[...bad,...warn].map(a=>a.name);
+  h=(bad.length?listNames(bad.map(a=>a.name))+(bad.length>1?' are down.':' is down.'):listNames(warn.map(a=>a.name))+(warn.length>1?' are having problems.':' is having problems.'));
+  if(bad.length&&warn.length)h+=' '+listNames(warn.map(a=>a.name))+(warn.length>1?' are':' is')+' having problems.';
+  s='It\'s not you. Microsoft knows and is working on it. You don\'t need to fix anything on your computer.';
+  tips=['Check the card below to see what to do.','This page checks again by itself. No need to keep refreshing.']}
+ $('headline').textContent=h;$('sub').textContent=s;
+ $('tips').innerHTML=tips.map(t=>'<li>'+esc(t)+'</li>').join('');
+ $('listTitle').textContent=shown.length<APPS.length?'Your apps ('+shown.length+' of '+APPS.length+')':'All apps';
+ $('grid').innerHTML=sorted.map(a=>{const x=st(a.id),k=RANK[x.status]!=null?x.status:'ok';
+  const line=k==='ok'?a.what:a[k][0];
+  return '<article class="card '+k+'"><div class="top"><div class="dot" aria-hidden="true">'+ICON[k]+'</div><div><h3>'+esc(a.name)+'</h3><div class="word">'+WORD[k]+'</div></div></div>'
+   +'<p class="what">'+esc(line)+'</p>'
+   +(k==='ok'?'':'<p class="todo"><b>What to do</b>'+esc(a[k][1])+'</p>'
+   +(x.since?'<p class="since">Started '+esc(ago(x.since))+(x.updated?' · Microsoft last updated '+esc(ago(x.updated)):'')+'</p>':'')
+   +(x.title||x.detail?'<details><summary>Read Microsoft\'s own words</summary><p><b>'+esc(x.title)+'</b>\n'+esc(x.detail)+'</p></details>':''))
+   +help(a,k)+'</article>'}).join('')||'<p>No apps picked. Tap "Pick my apps" to choose some.</p>';
+ open.forEach(id=>{const d=document.querySelector('details.help[data-id="'+id+'"]');if(d)d.open=true});
+ document.title=(level==='ok'?'All working':h)+' · Is Work Down?';
+ const col={ok:'%233DDC84',warn:'%23FF7A1A',bad:'%23e5484d'}[level];
+ $('fav').href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="%23111318"/><circle cx="16" cy="16" r="9" fill="'+col+'"/></svg>';
+ $('sample').style.display=data.sample?'block':'none';
+ tick();
+}
+function tick(){if(!data)return;$('checked').textContent=(lastOk===false?'Couldn\'t check just now · ':'')+'Checked '+ago(data.checked)}
+
+function chips(){$('chips').innerHTML=APPS.map(a=>'<button class="chip" data-id="'+a.id+'" aria-pressed="'+mine.includes(a.id)+'">'+esc(a.name)+'</button>').join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.id;
+ mine=mine.includes(id)?mine.filter(x=>x!==id):[...mine,id];
+ try{localStorage.setItem('iwd-mine',JSON.stringify(mine))}catch(err){}
+ b.setAttribute('aria-pressed',mine.includes(id));render()});
+$('pickBtn').addEventListener('click',()=>{const p=$('picker'),o=p.classList.toggle('open');$('pickBtn').setAttribute('aria-expanded',o)});
+
+async function load(){
+ try{const r=await fetch('../status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;data=await r.json();lastOk=true}
+ catch(e){lastOk=false;if(!data){$('headline').textContent='Can\'t reach the status data right now.';$('sub').textContent='Try again in a minute, or check status.cloud.microsoft.';$('checked').textContent='Not checked yet'}}
+ render()}
+$('grid').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=$('msg-'+b.dataset.id);
+ try{await navigator.clipboard.writeText(t.value);b.textContent='Copied'}catch(err){t.select();b.textContent='Press Ctrl+C (or Cmd+C) to copy'}
+ setTimeout(()=>b.textContent='Copy message',2500)});
+function syncTheme(){const d=document.documentElement.dataset.theme!=='light';$('themeBtn').setAttribute('aria-pressed',d);$('themeBtn').textContent=d?'Light mode':'Dark mode'}
+try{const t=localStorage.getItem('iwd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('themeBtn').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('iwd-theme',t)}catch(e){}syncTheme()});
+syncTheme();
+chips();load();setInterval(load,5*60000);setInterval(tick,30000);
+}
+</script>
+</body>
+</html>
