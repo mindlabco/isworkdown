@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What words mean · Is Work Down?</title>
+<meta name="claude:search" content="A plain-English glossary of the words Microsoft uses on its service health and status pages: incident, advisory, service degradation, service interruption, extended recovery, tenant and more. Each word gets one simple sentence and what it means on the Is Work Down? status board.">
+<meta name="description" content="Plain-English meanings of Microsoft status words like incident, advisory and service degradation.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111318'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%233DDC84'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same brand as priceitkit.com: charcoal, orange #FF7A1A, green #3DDC84, Inter. Dark by default; light only when the visitor picks it. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('../fonts/inter-var.woff2') format('woff2')}
+:root{color-scheme:dark;--bg:light-dark(#fafafb,#111318);--panel:light-dark(#ffffff,#1b1e26);--card:light-dark(#f6f6f8,#191c23);--ink:light-dark(#17191f,#eceef2);--soft:light-dark(#5d6372,#a8afbe);--line:light-dark(#e7e8ed,#2a2e3a);--or:#ff8a3d;--gr:#3cc47d;--bad:#e5484d;--orsoft:light-dark(#fff3ea,#2e2219);--grsoft:light-dark(#ebf9f1,#16291e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.025em;font-weight:600;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-inline:max(5vw,18px)}
+button,.btn{font:600 16px Inter,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:box-shadow .2s,transform .15s}
+button:hover,.btn:hover{box-shadow:0 8px 20px -12px rgba(20,22,30,.35);transform:translateY(-1px)}
+.btn.primary,button.primary{border:0;color:#1b1208;background:linear-gradient(180deg,#ffa265,#f5813a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -10px rgba(245,129,58,.7)}
+.btn.green,button.green{border:0;color:#0b2a18;background:linear-gradient(180deg,#6ee0a2,#3cc47d)}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px;border-radius:6px}
+.grad{background:linear-gradient(90deg,#ff8a3d,#f6a35c 45%,#3cc47d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.muted{color:var(--soft)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:0 1px 2px rgba(20,22,30,.04),0 24px 60px -30px rgba(20,22,30,.18);padding:clamp(20px,3vw,32px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--soft)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--gr)}
+.top{padding-block:clamp(36px,6vw,64px) 24px}
+.top h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.035em;margin-top:16px}
+.top .lede{font-size:clamp(17px,1.8vw,20px);color:var(--soft);margin-top:14px;max-width:56ch}
+main{padding-bottom:56px}
+code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+ol.steps{display:grid;gap:12px;padding-left:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:14px 0;border-bottom:1px solid var(--line);background:light-dark(rgba(255,255,255,.86),rgba(17,19,24,.92));position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+header .wrap{max-width:1120px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.02em;margin-right:auto;text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;font-weight:500}.nav a{color:var(--soft);text-decoration:none}.nav a:hover,.nav a[aria-current]{color:var(--ink)}
+header button,header .btn{min-height:44px;padding:0 16px}
+@media(max-width:900px){.nav{order:9;width:100%}}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--soft);font-size:14px}
+footer .wrap{max-width:1120px}
+footer p{margin:0 0 8px;max-width:80ch}footer a{color:inherit}.tm{font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="../"><span class="grad">Is Work Down?</span></a>
+  <nav class="nav" aria-label="Site"><a href="../check/">Is it just me?</a><a href="../alerts/">Alerts</a><a href="../words/" aria-current="page">What words mean</a><a href="../embed/">Embed</a></nav>
+  <button id="themeBtn" aria-pressed="true">Light mode</button>
+  <a class="btn primary" href="../status/">Check status</a>
+</div></header>
+<main class="wrap">
+<style>.ws{display:grid;gap:12px}.w{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 20px}.w h3{font-size:19px;margin-bottom:4px}.here{color:var(--soft);font-size:15px;margin-top:6px}</style>
+<section class="top"><span class="eyebrow"><i aria-hidden="true"></i>Plain English</span><h1>What the words <span class="grad">mean</span></h1><p class="lede">Microsoft's status pages use their own language. Here's what each word means, in one sentence.</p></section>
+<div class="ws"><div class="w"><h3>Incident</h3><p>Something is broken and people can notice it. Microsoft is working on it.</p><p class="here"><b>On this site:</b> Turns the app orange (or red if it's down).</p></div><div class="w"><h3>Advisory</h3><p>A small or limited problem. Most people won't notice it.</p><p class="here"><b>On this site:</b> Stays green. We don't bother you with these.</p></div><div class="w"><h3>Service degradation</h3><p>It works, but slowly or with some features missing.</p><p class="here"><b>On this site:</b> Orange: Having problems.</p></div><div class="w"><h3>Service interruption</h3><p>It isn't working for a lot of people.</p><p class="here"><b>On this site:</b> Red: Down.</p></div><div class="w"><h3>Investigating</h3><p>Microsoft knows about a report and is checking it. They may not know the cause yet.</p><p class="here"><b>On this site:</b> Orange, if it's an incident.</p></div><div class="w"><h3>Restoring service</h3><p>Microsoft has found a fix and is rolling it out.</p><p class="here"><b>On this site:</b> Still orange until it's closed.</p></div><div class="w"><h3>Extended recovery</h3><p>The fix is in, but it takes time to reach everyone.</p><p class="here"><b>On this site:</b> Still orange. It will clear by itself.</p></div><div class="w"><h3>Service restored</h3><p>It's fixed.</p><p class="here"><b>On this site:</b> Back to green.</p></div><div class="w"><h3>Post-incident report</h3><p>Microsoft's write-up of what went wrong, published after the fix.</p><p class="here"><b>On this site:</b> Already green.</p></div><div class="w"><h3>False positive</h3><p>Microsoft checked, and there was no real problem.</p><p class="here"><b>On this site:</b> Green.</p></div><div class="w"><h3>Tenant</h3><p>Your company's own Microsoft 365 setup. Some problems hit only some tenants.</p><p class="here"><b>On this site:</b> Why the footer says yours may differ.</p></div><div class="w"><h3>Region</h3><p>Where in the world Microsoft runs the service. Some problems hit one region only.</p><p class="here"><b>On this site:</b> Same: yours may differ.</p></div><div class="w"><h3>Message center</h3><p>Microsoft's notices about upcoming changes. Not about outages.</p><p class="here"><b>On this site:</b> Not used here.</p></div><div class="w"><h3>Service health</h3><p>Microsoft's official list of current problems. It's where this site gets its data.</p><p class="here"><b>On this site:</b> Our source, checked every 10 minutes.</p></div></div>
+</main>
+
+<footer><div class="wrap">
+  <p><b class="grad">Is Work Down?</b> checks Microsoft's official service health every 10 minutes and puts it in plain words. If a Microsoft problem hits only some companies or regions, yours may differ.</p>
+  <p>Official pages: <a href="https://status.cloud.microsoft">status.cloud.microsoft</a> · <a href="https://azure.status.microsoft">azure.status.microsoft</a> · <a href="https://github.com/mindlabco/isworkdown">Source code</a> · <a href="../privacy/">Privacy</a></p>
+  <p>Made by Paras Dodhia. More free tools at <a href="https://priceitkit.com">Price It Kit</a>. Read more on <a href="https://blog.dodhia.co">The Signal</a>.</p>
+  <p class="tm">Microsoft, Microsoft 365, Teams, Outlook, SharePoint, OneDrive, Copilot, Power Apps, Power Automate, Power BI, Entra, Intune and Azure are trademarks of the Microsoft group of companies. Is Work Down? is an independent community project, not affiliated with or endorsed by Microsoft.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+function syncTheme(){const d=document.documentElement.dataset.theme!=='light';$('themeBtn').setAttribute('aria-pressed',d);$('themeBtn').textContent=d?'Light mode':'Dark mode'}
+try{const t=localStorage.getItem('iwd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('themeBtn').addEventListener('click',()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('iwd-theme',t)}catch(e){}syncTheme()});
+syncTheme();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=document.getElementById(b.dataset.copy);const v=t.value!==undefined?t.value:t.textContent;
+ try{await navigator.clipboard.writeText(v);b.textContent='Copied'}catch(err){const r=document.createRange();r.selectNodeContents(t);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Press Ctrl+C (Cmd+C) to copy'}
+ setTimeout(()=>b.textContent='Copy',2500)});
+}
+</script>
+</body>
+</html>

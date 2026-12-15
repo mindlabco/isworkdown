@@ -1,10 +1,11 @@
 // Builds status.json from Microsoft's official sources.
 // M365: Microsoft Graph service health (app registration with ServiceHealth.Read.All, application permission).
 // Azure: the public Azure status RSS feed (lists only active incidents).
-import { writeFile, readFile } from 'node:fs/promises';
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
 
 const { TENANT_ID, CLIENT_ID, CLIENT_SECRET } = process.env;
-const OUT = process.argv[2] || 'site/status.json';
+const SITE = process.argv[2] || 'site';
+const OUT = SITE + '/status.json';
 
 // Which Microsoft service names feed each app on the page.
 const MAP = {
@@ -14,8 +15,12 @@ const MAP = {
   office:  ['Microsoft 365 apps', 'Office for the web', 'Microsoft 365 for the web', 'Microsoft 365 suite'],
   copilot: ['Microsoft Copilot (Microsoft 365)', 'Microsoft 365 Copilot', 'Microsoft 365 Copilot Chat'],
   signin:  ['Microsoft Entra', 'Microsoft Entra ID', 'Azure Active Directory', 'Identity Service'],
-  power:   ['Power Apps', 'Power Apps in Microsoft 365', 'Power Automate', 'Microsoft Power Automate', 'Microsoft Power Automate in Microsoft 365', 'Power Platform', 'Microsoft Dataverse', 'Microsoft Copilot (Power Platform)'],
-  powerbi: ['Power BI'],
+  powerbi: ['Power BI', 'Microsoft Fabric'],
+  'pp-apps':      ['Power Apps', 'Power Apps in Microsoft 365'],
+  'pp-automate':  ['Power Automate', 'Microsoft Power Automate', 'Microsoft Power Automate in Microsoft 365'],
+  'pp-dataverse': ['Microsoft Dataverse', 'Dataverse'],
+  'pp-pages':     ['Power Pages', 'Microsoft Power Pages'],
+  'pp-admin':     ['Power Platform', 'Power Platform admin center', 'Microsoft Power Platform'],
   intune:  ['Microsoft Intune'],
 };
 const lc = s => String(s || '').toLowerCase();
@@ -79,6 +84,7 @@ async function azure() {
 if (!TENANT_ID || !CLIENT_ID) {
   console.log('TENANT_ID / CLIENT_ID not set yet. Publishing sample data.');
   await writeFile(OUT, await readFile('status.json'));
+  await writeFile(SITE + '/history.json', await readFile('history.json'));
   process.exit(0);
 }
 const t = await token();
@@ -118,6 +124,102 @@ for (const [id, names] of Object.entries(MAP)) {
 }
 services.azure = await azure();
 
-const out = { sample: false, checked: new Date().toISOString(), services };
+// ---- Copilot everywhere ----
+// "own": Microsoft service names that are Copilot itself. "scan": services whose open incidents count when they mention the pattern.
+const COPILOT = {
+  'cp-teams':    { scan: ['Microsoft Teams'] },
+  'cp-outlook':  { scan: ['Exchange Online', 'Outlook.com'] },
+  'cp-office':   { scan: ['Microsoft 365 apps', 'Office for the web', 'Microsoft 365 for the web', 'Microsoft 365 suite'] },
+  'cp-files':    { scan: ['SharePoint Online', 'OneDrive for Business', 'Microsoft OneDrive'] },
+  'cp-studio':   { own: ['Microsoft Copilot Studio', 'Copilot Studio'], scan: ['Microsoft Copilot (Power Platform)', 'Power Apps', 'Power Platform', 'Power Automate', 'Microsoft Power Automate', 'Microsoft Dataverse'], re: /copilot studio|agent/i },
+  'cp-power':    { own: ['Microsoft Copilot (Power Platform)'], scan: ['Power Apps', 'Power Apps in Microsoft 365', 'Power Platform', 'Power Automate', 'Microsoft Power Automate', 'Microsoft Dataverse', 'Power BI'] },
+  'cp-security': { own: ['Microsoft Security Copilot', 'Security Copilot', 'Microsoft Copilot for Security'], scan: ['Microsoft Defender XDR', 'Microsoft Purview', 'Microsoft Entra', 'Microsoft Intune'] },
+  'cp-dynamics': { scan: ['Dynamics 365 Apps', 'Dynamics 365 Business Central'] },
+};
+for (const [id, c] of Object.entries(COPILOT)) {
+  const own = new Set((c.own || []).map(lc)), scan = new Set((c.scan || []).map(lc)), re = c.re || /copilot/i;
+  const hit = issues.filter(i => i.classification === 'incident' && (own.has(lc(i.service)) ||
+    (scan.has(lc(i.service)) && re.test(i.title + ' ' + clean(i.impactDescription)))))
+    .sort((a, b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
+  const status = hit.some(i => i.status === 'serviceInterruption') ? 'bad' : hit.length ? 'warn' : 'ok';
+  const top = hit[0];
+  services[id] = status === 'ok' ? { status } : { status, since: top.startDateTime, updated: top.lastModifiedDateTime,
+    title: `${top.id} - ${top.title}`, detail: clean(top.impactDescription).slice(0, 1200), more: hit.length - 1 };
+}
+// ---- GitHub (Copilot + developer products), from GitHub's public status page ----
+const spStatus = st => st === 'major_outage' ? 'bad' : (st && st !== 'operational') ? 'warn' : 'ok';
+function fromStatuspage(sum, re) {
+  const comps = (sum.components || []).filter(x => re.test(x.name));
+  const inc = (sum.incidents || []).filter(x => (x.components || []).some(y => re.test(y.name)));
+  let status = comps.reduce((w, c) => rank[spStatus(c.status)] > rank[w] ? spStatus(c.status) : w, 'ok');
+  if (status === 'ok' && inc.length) status = 'warn';
+  const bad = comps.find(c => c.status !== 'operational');
+  return status === 'ok' ? { status } : { status, since: inc[0]?.created_at, updated: inc[0]?.updated_at,
+    title: inc[0]?.name || `${bad?.name || 'A service'} is ${String(bad?.status || 'having problems').replace(/_/g, ' ')}`,
+    detail: clean(inc[0]?.incident_updates?.[0]?.body || '').slice(0, 1200) };
+}
+const rank = { ok: 0, warn: 1, bad: 2 };
+const GH = { 'cp-github': /copilot/i, 'dev-git': /^(git operations|pull requests|issues|api requests|webhooks)$/i, 'dev-actions': /^actions$/i,
+  'dev-codespaces': /^codespaces$/i, 'dev-pages': /^pages$/i, 'dev-packages': /^packages$/i };
+try {
+  const g = await (await fetch('https://www.githubstatus.com/api/v2/summary.json')).json();
+  for (const [id, re] of Object.entries(GH)) services[id] = fromStatuspage(g, re);
+} catch (e) { console.warn('GitHub status check failed:', e.message); for (const id of Object.keys(GH)) services[id] = { status: 'ok' }; }
+// npm, from its public status page
+try {
+  const n = await (await fetch('https://status.npmjs.org/api/v2/summary.json')).json();
+  services['dev-npm'] = fromStatuspage(n, /.*/);
+} catch (e) { console.warn('npm status check failed:', e.message); services['dev-npm'] = { status: 'ok' }; }
+// ---- Azure DevOps, from its public health API ----
+const ADO = { 'dev-ado-boards': 'Boards', 'dev-ado-repos': 'Repos', 'dev-ado-pipelines': 'Pipelines', 'dev-ado-artifacts': 'Artifacts' };
+try {
+  const d = await (await fetch('https://status.dev.azure.com/_apis/status/health?api-version=7.1-preview.1')).json();
+  for (const [id, svc] of Object.entries(ADO)) {
+    const sv = (d.services || []).find(x => lc(x.id) === lc(svc));
+    const geos = (sv?.geographies || []).filter(g => /unhealthy|degraded/i.test(g.health));
+    const status = geos.some(g => /unhealthy/i.test(g.health)) ? 'bad' : geos.length ? 'warn' : 'ok';
+    services[id] = status === 'ok' ? { status } : { status,
+      title: `Azure DevOps ${svc} is ${geos.some(g => /unhealthy/i.test(g.health)) ? 'unhealthy' : 'degraded'} in ${geos.map(g => g.name).join(', ')}`,
+      detail: 'From status.dev.azure.com. Open it for the latest update.' };
+  }
+} catch (e) { console.warn('Azure DevOps status check failed:', e.message); for (const id of Object.keys(ADO)) services[id] = { status: 'ok' }; }
+
+
+
+const now = new Date();
+const out = { sample: false, checked: now.toISOString(), services };
 await writeFile(OUT, JSON.stringify(out, null, 2));
 console.log('Wrote', OUT, Object.entries(services).map(([k, v]) => `${k}:${v.status}`).join(' '));
+
+// ---- History (last 30 days, worst status per app per day) and change events. Saved in data/ and committed. ----
+const NAMES = { 'cp-teams': 'Copilot in Teams', 'cp-outlook': 'Copilot in Outlook', 'cp-office': 'Copilot in Word, Excel and PowerPoint', 'cp-files': 'Copilot in SharePoint and OneDrive', 'cp-studio': 'Copilot Studio', 'cp-power': 'Copilot in Power Platform', 'cp-security': 'Security Copilot', 'cp-dynamics': 'Copilot in Dynamics 365', 'cp-github': 'GitHub Copilot', 'dev-git': 'GitHub repos and pull requests', 'dev-actions': 'GitHub Actions', 'dev-codespaces': 'GitHub Codespaces', 'dev-pages': 'GitHub Pages', 'dev-packages': 'GitHub Packages', 'dev-npm': 'npm', 'dev-ado-boards': 'Azure Boards', 'dev-ado-repos': 'Azure Repos', 'dev-ado-pipelines': 'Azure Pipelines', 'dev-ado-artifacts': 'Azure Artifacts', teams: 'Teams', outlook: 'Outlook and email', files: 'SharePoint and OneDrive', office: 'Word, Excel and PowerPoint', copilot: 'Microsoft 365 Copilot', signin: 'Signing in', 'pp-apps': 'Power Apps', 'pp-automate': 'Power Automate', 'pp-dataverse': 'Dataverse', 'pp-pages': 'Power Pages', 'pp-admin': 'Power Platform admin', powerbi: 'Power BI', intune: 'Devices', azure: 'Azure' };
+const WORD = { ok: 'is working again', warn: 'is having problems', bad: 'is down' };
+const readJson = async (f, d) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return d; } };
+await mkdir('data', { recursive: true });
+const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(now); // YYYY-MM-DD
+const hist = await readJson('data/history.json', { days: {} });
+const today = hist.days[day] || {};
+for (const [k, v] of Object.entries(services)) if (!today[k] || rank[v.status] > rank[today[k]]) today[k] = v.status;
+hist.days[day] = today;
+hist.days = Object.fromEntries(Object.entries(hist.days).sort().slice(-30));
+const last = await readJson('data/last.json', {});
+const events = await readJson('data/events.json', []);
+for (const [k, v] of Object.entries(services)) {
+  const before = last[k] || 'ok';
+  if (before !== v.status) events.unshift({ t: now.toISOString(), app: k, name: NAMES[k], from: before, to: v.status, title: v.title || '' });
+}
+const lastNow = Object.fromEntries(Object.entries(services).map(([k, v]) => [k, v.status]));
+await writeFile('data/history.json', JSON.stringify(hist, null, 1));
+await writeFile('data/last.json', JSON.stringify(lastNow, null, 1));
+await writeFile('data/events.json', JSON.stringify(events.slice(0, 60), null, 1));
+await writeFile(SITE + '/history.json', JSON.stringify(hist));
+
+// ---- RSS feed of status changes ----
+const x = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const items = events.slice(0, 30).map(e => `<item><title>${x(e.name + ' ' + WORD[e.to])}</title><link>https://isworkdown.com/status/</link><guid isPermaLink="false">${x(e.app + '-' + e.t)}</guid><pubDate>${new Date(e.t).toUTCString()}</pubDate><description>${x(e.to === 'ok' ? 'Microsoft has closed the incident. It should work normally now.' : (e.title || 'Microsoft has an open incident for this app.') + ' See plain-English advice at https://isworkdown.com/status/')}</description></item>`).join('\n');
+await writeFile(SITE + '/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Is Work Down? Microsoft 365 and Azure status changes</title><link>https://isworkdown.com/</link><description>A new item each time a Microsoft 365 app or Azure starts having problems, goes down, or works again. Checked every 10 minutes.</description><language>en</language><lastBuildDate>${now.toUTCString()}</lastBuildDate>
+${items}
+</channel></rss>
+`);
+console.log('History days:', Object.keys(hist.days).length, '· events:', events.length);

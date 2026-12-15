@@ -5,7 +5,10 @@ A calm, one-glance status page for Microsoft 365 and Azure. It shows a big traff
 Everything runs in the cloud for free: GitHub Actions checks Microsoft every 10 minutes, and GitHub Pages hosts the site at isworkdown.com.
 
 ## Files
-- `index.html`: the intro page (why it exists, how it works)
+- `index.html`: the intro page (why it exists, how it works) and the visitor's own dashboard
+- `apps.js`: every app we watch, its group and plain-English wording, plus the shared app picker
+- `check/`, `alerts/`, `words/`, `embed/`, `badge/`, `privacy/`: the guided check, alerts how-to, glossary, embed code, embeddable badge and privacy page
+- `data/`: 30-day history and change log, saved by the job (these daily commits also keep the schedule alive)
 - `status/index.html`: the live status board
 - `fonts/`: Inter, served from the site (same as priceitkit.com)
 - `status.json`: sample data for previews (the live one is made by the job)

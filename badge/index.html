@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microsoft 365 status badge · Is Work Down?</title>
+<meta name="claude:search" content="A small embeddable status badge from Is Work Down?: one coloured light and one line saying whether Microsoft 365 apps are working, with a link to the full status board. Made to sit in an iframe on an intranet or SharePoint page, in dark or light.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('../fonts/inter-var.woff2') format('woff2')}
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#1b1e26);--ink:light-dark(#17191f,#eceef2);--soft:light-dark(#5d6372,#a8afbe);--line:light-dark(#e7e8ed,#2a2e3a)}
+:root.light{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent}
+a{display:flex;align-items:center;gap:14px;height:100%;padding:14px 18px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;text-decoration:none;font:400 15px/1.35 Inter,system-ui,sans-serif}
+a:hover b{text-decoration:underline}
+i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:#fff;font:800 16px Inter,system-ui,sans-serif;font-style:normal}
+b{display:block;font-weight:700;font-size:16px}
+span{color:var(--soft);font-size:13px}
+</style>
+</head>
+<body>
+<a id="b" href="https://isworkdown.com/status/" target="_blank" rel="noopener"><i id="d" aria-hidden="true">…</i><div><b id="t">Checking Microsoft…</b><span id="s">Is Work Down? · Microsoft 365 status</span></div></a>
+<script>
+{
+if(location.hash==='#light')document.documentElement.classList.add('light');
+const N={teams:'Teams',outlook:'Outlook',files:'SharePoint',office:'Office',copilot:'Copilot',signin:'Sign-in',powerbi:'Power BI',intune:'Devices',azure:'Azure','pp-apps':'Power Apps','pp-automate':'Power Automate','pp-dataverse':'Dataverse'};
+fetch('../status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ const s=d.services||{},ids=Object.keys(N),bad=ids.filter(k=>(s[k]||{}).status==='bad'),warn=ids.filter(k=>(s[k]||{}).status==='warn');
+ const l=bad.length?'bad':warn.length?'warn':'ok';
+ const dot=document.getElementById('d');dot.style.background={ok:'#3cc47d',warn:'#ff8a3d',bad:'#e5484d'}[l];dot.textContent={ok:'✓',warn:'!',bad:'✕'}[l];dot.style.color=l==='warn'?'#1b1208':l==='ok'?'#0b2a18':'#fff';
+ const names=[...bad,...warn].map(k=>N[k]);
+ document.getElementById('t').textContent=l==='ok'?'Microsoft 365: nothing is down':names.slice(0,2).join(' and ')+(names.length>2?' and '+(names.length-2)+' more':'')+(bad.length?' down':' having problems');
+ document.getElementById('s').textContent='Tap for details · Is Work Down?';
+}).catch(()=>{document.getElementById('t').textContent='Check Microsoft 365 status'});
+}
+</script>
+</body>
+</html>

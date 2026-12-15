@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -30,12 +30,21 @@ jobs:
       - name: Build site folder
         run: |
           mkdir -p site
-          cp -r index.html CNAME fonts status site/
+          cp -r index.html apps.js CNAME robots.txt sitemap.xml .well-known .nojekyll fonts status check words alerts embed privacy badge site/
       - name: Get live status from Microsoft
         env:
           TENANT_ID: 5cbcd659-7093-4c28-8d18-a31215e4513f   # Mindlab Systems tenant (not secret)
           CLIENT_ID: 2bd777ac-7afd-4441-94c8-f5c3ded77841   # "Is Work Down" app registration (not secret)
-        run: node scripts/fetch-status.mjs site/status.json
+        run: node scripts/fetch-status.mjs site
+      - name: Save history (also keeps the schedule alive)
+        run: |
+          git config user.name "isworkdown-bot"
+          git config user.email "isworkdown-bot@users.noreply.github.com"
+          git add data
+          if ! git diff --cached --quiet; then
+            git commit -m "Status history [skip ci]"
+            git pull --rebase -q origin main && git push -q origin HEAD:main
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
