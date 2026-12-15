@@ -18,9 +18,6 @@ const MAP = {
   powerbi: ['Power BI'],
   intune:  ['Microsoft Intune'],
 };
-const BAD = ['serviceInterruption'];
-const WARN = ['serviceDegradation', 'extendedRecovery', 'investigating', 'restoringService', 'verifyingService'];
-const rank = { ok: 0, warn: 1, bad: 2 };
 const lc = s => String(s || '').toLowerCase();
 
 // Signs in without any stored secret: GitHub proves who it is (OIDC), Entra trusts this repo
@@ -102,15 +99,13 @@ if (unmatched.length) console.log('Service names not on the page (fine to ignore
 const services = {};
 for (const [id, names] of Object.entries(MAP)) {
   const set = new Set(names.map(lc));
-  let status = 'ok';
-  for (const o of overview.filter(o => set.has(lc(o.service)))) {
-    const s = BAD.includes(o.status) ? 'bad' : WARN.includes(o.status) ? 'warn' : 'ok';
-    if (rank[s] > rank[status]) status = s;
-  }
-  // Only incidents (real user impact) count; advisories are minor notices.
+  // Calm rule: Microsoft marks a service "degraded" even for minor advisories.
+  // Yellow only when there is an open incident (real user impact); red only for a service interruption.
   const live = issues.filter(i => set.has(lc(i.service)) && i.classification === 'incident')
     .sort((a, b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
-  if (live.length && status === 'ok') status = 'warn';
+  const interrupted = live.some(i => i.status === 'serviceInterruption') ||
+    overview.some(o => set.has(lc(o.service)) && o.status === 'serviceInterruption' && live.length);
+  const status = interrupted ? 'bad' : live.length ? 'warn' : 'ok';
   const top = live[0];
   services[id] = status === 'ok' ? { status } : {
     status,
