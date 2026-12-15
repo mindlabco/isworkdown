@@ -94,6 +94,7 @@ async function azureHistory() {
       .split('\n').map(clean).filter(Boolean).join('\n');
     const re = /Tracking ID[:\s]*([A-Z0-9]{3,5}-[A-Z0-9]{2,5})/g;
     const hits = [...text.matchAll(re)];
+    if (process.env.AZ_DEBUG) { console.log('AZDBG len', html.length, 'hits', hits.length, 'url', r.url); const k = html.search(/Tracking|YG6T|Storage/i); console.log('AZDBG html', JSON.stringify(html.slice(Math.max(0, k - 1500), k + 2500))); console.log('AZDBG text', JSON.stringify(text.slice(0, 3000))); }
     const seen = new Map();
     hits.forEach((m, i) => {
       const id = m[1];
