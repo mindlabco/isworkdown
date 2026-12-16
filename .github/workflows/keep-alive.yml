@@ -1,0 +1,38 @@
+name: Keep the 10-minute check running
+
+# GitHub's own cron often skips frequent schedules, so the status went stale for hours.
+# This job starts "Check Microsoft and publish" every 10 minutes itself, then restarts
+# itself before GitHub's 6-hour job limit. The cron below is only a backup start.
+# The repo is public, so these minutes are free.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */5 * * *'
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: true
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Start the status check every 10 minutes
+        run: |
+          end=$((SECONDS + 5*3600 + 30*60))
+          while [ $SECONDS -lt $end ]; do
+            gh workflow run update.yml --ref main || echo "Could not start the check this time"
+            sleep 600
+          done
+      - name: Hand over to a fresh run
+        if: always()
+        run: gh workflow run keep-alive.yml --ref main
