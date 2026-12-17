@@ -130,7 +130,7 @@
    "aws": "ok"
   },
   "2026-12-17": {
-   "teams": "ok",
+   "teams": "warn",
    "outlook": "warn",
    "files": "warn",
    "office": "warn",
