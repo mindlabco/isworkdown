@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-18T20:46:26.859Z",
+  "app": "zoom",
+  "name": "Zoom",
+  "from": "warn",
+  "to": "ok",
+  "title": ""
+ },
+ {
   "t": "2026-12-17T23:16:05.693Z",
   "app": "teams",
   "name": "Teams",
