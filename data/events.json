@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-19T03:54:19.122Z",
+  "app": "zoom",
+  "name": "Zoom",
+  "from": "ok",
+  "to": "warn",
+  "title": "Service Degradation Affecting Zoom Contact Center Chat Messages"
+ },
+ {
   "t": "2026-12-18T20:46:26.859Z",
   "app": "zoom",
   "name": "Zoom",
