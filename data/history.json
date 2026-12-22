@@ -344,7 +344,7 @@
    "outlook": "ok",
    "files": "ok",
    "office": "warn",
-   "copilot": "ok",
+   "copilot": "warn",
    "signin": "ok",
    "powerbi": "ok",
    "pp-apps": "ok",
