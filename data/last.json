@@ -1,6 +1,6 @@
 {
  "teams": "ok",
- "outlook": "ok",
+ "outlook": "warn",
  "files": "warn",
  "office": "warn",
  "copilot": "ok",
