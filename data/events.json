@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-23T00:42:51.505Z",
+  "app": "files",
+  "name": "SharePoint and OneDrive",
+  "from": "ok",
+  "to": "warn",
+  "title": "SP1603643 - Users may be unable to complete searches in SharePoint Online and see the results page stuck in a loading state"
+ },
+ {
   "t": "2026-12-22T23:52:43.448Z",
   "app": "copilot",
   "name": "Microsoft 365 Copilot",
