@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-24T05:53:04.181Z",
+  "app": "outlook",
+  "name": "Outlook and email",
+  "from": "warn",
+  "to": "ok",
+  "title": ""
+ },
+ {
   "t": "2026-12-24T05:02:55.670Z",
   "app": "files",
   "name": "SharePoint and OneDrive",
