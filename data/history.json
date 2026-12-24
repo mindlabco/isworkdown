@@ -17,7 +17,7 @@
    "pp-pages": "ok",
    "pp-admin": "ok",
    "intune": "ok",
-   "azure": "warn",
+   "azure": "bad",
    "cp-teams": "ok",
    "cp-outlook": "ok",
    "cp-office": "ok",
