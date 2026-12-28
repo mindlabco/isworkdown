@@ -32,7 +32,7 @@
  "dev-ado-repos": "ok",
  "dev-ado-pipelines": "ok",
  "dev-ado-artifacts": "ok",
- "zoom": "ok",
+ "zoom": "warn",
  "jira": "ok",
  "confluence": "ok",
  "slack": "ok",

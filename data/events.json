@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-28T20:25:02.079Z",
+  "app": "zoom",
+  "name": "Zoom",
+  "from": "ok",
+  "to": "warn",
+  "title": "Service Degradation Affecting Zoom Android clients downloaded through Intune."
+ },
+ {
   "t": "2026-12-24T05:53:04.181Z",
   "app": "outlook",
   "name": "Outlook and email",
