@@ -635,7 +635,7 @@
   },
   "2026-12-29": {
    "teams": "ok",
-   "outlook": "ok",
+   "outlook": "warn",
    "files": "ok",
    "office": "warn",
    "copilot": "ok",
