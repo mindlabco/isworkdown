@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-30T14:51:14.308Z",
+  "app": "slack",
+  "name": "Slack",
+  "from": "warn",
+  "to": "ok",
+  "title": ""
+ },
+ {
   "t": "2026-12-30T12:19:57.070Z",
   "app": "dev-actions",
   "name": "GitHub Actions",

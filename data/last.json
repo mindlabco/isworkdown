@@ -35,7 +35,7 @@
  "zoom": "ok",
  "jira": "ok",
  "confluence": "ok",
- "slack": "warn",
+ "slack": "ok",
  "gworkspace": "ok",
  "salesforce": "ok",
  "aws": "ok"
