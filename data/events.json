@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-30T12:19:57.070Z",
+  "app": "dev-actions",
+  "name": "GitHub Actions",
+  "from": "ok",
+  "to": "warn",
+  "title": "Delays in Actions runner group updates"
+ },
+ {
   "t": "2026-12-29T18:40:57.899Z",
   "app": "outlook",
   "name": "Outlook and email",

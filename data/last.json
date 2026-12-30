@@ -23,7 +23,7 @@
  "cp-dynamics": "ok",
  "cp-github": "ok",
  "dev-git": "ok",
- "dev-actions": "ok",
+ "dev-actions": "warn",
  "dev-codespaces": "ok",
  "dev-pages": "ok",
  "dev-packages": "ok",
