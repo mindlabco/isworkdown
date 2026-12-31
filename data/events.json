@@ -1,5 +1,13 @@
 [
  {
+  "t": "2026-12-31T01:04:57.250Z",
+  "app": "office",
+  "name": "Word, Excel and PowerPoint",
+  "from": "warn",
+  "to": "ok",
+  "title": ""
+ },
+ {
   "t": "2026-12-31T00:24:53.070Z",
   "app": "dev-actions",
   "name": "GitHub Actions",
